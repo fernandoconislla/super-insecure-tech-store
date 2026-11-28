@@ -12,19 +12,19 @@ for(const path of relevant){
   // preserve signed existing sessions or test that compatibility explicitly.
   const legacyLinePatterns={
     'compose.yaml':[/nexora_data/], // Preserve the existing named volume across upgrades.
-    'apps/api/src/db.ts':[/nexora\\.db/,/nexora\\.example/,/description LIKE 'Nexora /],
-    'apps/api/src/security.ts':[/v\\.iss==='nexora-shop'&&v\\.aud==='nexora-api'/],
-    'apps/api/src/api2.ts':[/payload\\.iss==='nexora-shop'&&payload\\.aud==='nexora-api'/],
-    'apps/storefront/src/main.tsx':[/nexora-tab-auth-v1/,/nexora-guest-cart-v1/,/nexora\\.example/],
+    'apps/api/src/db.ts':[/nexora\.db/,/nexora\.example/,/description LIKE 'Nexora /],
+    'apps/api/src/security.ts':[/v\.iss==='nexora-shop'&&v\.aud==='nexora-api'/],
+    'apps/api/src/api2.ts':[/payload\.iss==='nexora-shop'&&payload\.aud==='nexora-api'/],
+    'apps/storefront/src/main.tsx':[/nexora-tab-auth-v1/,/nexora-guest-cart-v1/,/nexora\.example/],
     'apps/api/test/rebrand-migration.test.mjs':[/nexora/],
     'tests/e2e/tech-store.spec.mjs':[/nexora/],
   };
   const permitted=legacyLinePatterns[path]??[];
-  for(const [index,line] of source.split('\\n').entries()){
+  for(const [index,line] of source.split('\n').entries()){
     if(/nexora/i.test(line)&&!permitted.some(rule=>rule.test(line))){
       failures.push(path+':'+(index+1)+' unexpected legacy project identifier');
     }
-    if(/Nexora Shop|NEXORA SHOP|Nexora ·|NEXORA \\/ PERFORMANCE/.test(line)){
+    if(/Nexora Shop|NEXORA SHOP|Nexora ·|NEXORA \/ PERFORMANCE/.test(line)){
       failures.push(path+':'+(index+1)+' stale visible brand');
     }
   }
