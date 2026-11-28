@@ -185,12 +185,15 @@ Run these commands from the **`super-insecure-tech-store` repository directory**
 | Stop/remove containers | `docker compose down` | Preserves named volumes |
 | **Delete lab data and rebuild** | `docker compose down --volumes` then `docker compose up -d --build --wait` | **Deletes this project's persisted lab data** |
 
-To update to the latest `main` branch (the first rebuild after the rebrand automatically migrates the existing SQLite filename within the original store volume):
+To update an existing installation to the latest `main` branch, keep the original checkout directory and Compose project name so Docker continues using the original persistent volumes. The service was renamed, so remove the old orphan container **without deleting volumes**. On first startup, the application automatically migrates the original SQLite database filename inside the existing volume:
 
 ```bash
 git pull origin main
+docker compose down --remove-orphans
 docker compose up -d --build --wait
 ```
+
+**Never add `--volumes` or `-v` to the upgrade's `docker compose down` command.** Renaming the checkout directory or changing `COMPOSE_PROJECT_NAME` may select different named volumes and make previous practice data appear missing.
 
 For a **non-destructive-infrastructure, but destructive-to-lab-state** reset, go to the **lab overview** (`/`) and use **Reset Lab Data**. Confirm the reset in the two-button dialog; no additional credentials or typed phrase are required. Anyone able to access this intentionally vulnerable lab can trigger a reset, so keep the deployment on an isolated, trusted network. This resets fictional orders, carts, products, and supplier changes, **overwriting your practice progress**. Close or refresh existing browser tabs afterward. A failed reset across the store and supplier may still require verification or a full volume reset; do not assume cross-service atomicity.
 
