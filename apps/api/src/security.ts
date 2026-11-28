@@ -22,7 +22,7 @@ export function ensureDemoPasswords(db:DatabaseSync){
  }
 }
 export function issueToken(u:{sub:string;role:string}):string{
- const now=Math.floor(Date.now()/1000),head=b64(JSON.stringify({alg:'HS256',typ:'JWT'})),body=b64(JSON.stringify({sub:u.sub,role:u.role,iss:'nexora-shop',aud:'nexora-api',iat:now,exp:now+3600}));
+ const now=Math.floor(Date.now()/1000),head=b64(JSON.stringify({alg:'HS256',typ:'JWT'})),body=b64(JSON.stringify({sub:u.sub,role:u.role,iss:'super-insecure-tech-store',aud:'tech-store-api',iat:now,exp:now+3600}));
  return head+'.'+body+'.'+createHmac('sha256',secret()).update(head+'.'+body).digest('base64url');
 }
 export function verifyToken(token:string):Principal|null{
@@ -33,7 +33,7 @@ export function verifyToken(token:string):Principal|null{
  const expected=createHmac('sha256',secret()).update(h+'.'+p).digest(),received=Buffer.from(s,'base64url');
  if(received.length!==expected.length||!timingSafeEqual(received,expected))return null;
  const v=JSON.parse(Buffer.from(p,'base64url').toString()),now=Math.floor(Date.now()/1000);
- if(v.iss!=='nexora-shop'||v.aud!=='nexora-api'||!Number.isSafeInteger(v.iat)||v.iat>now+30||!Number.isSafeInteger(v.exp)||v.exp<=now||v.exp-v.iat>3600||!/^\d+$/.test(v.sub)||!['admin','customer'].includes(v.role))return null;
+ if(!((v.iss==='super-insecure-tech-store'&&v.aud==='tech-store-api')||(v.iss==='nexora-shop'&&v.aud==='nexora-api'))||!Number.isSafeInteger(v.iat)||v.iat>now+30||!Number.isSafeInteger(v.exp)||v.exp<=now||v.exp-v.iat>3600||!/^\d+$/.test(v.sub)||!['admin','customer'].includes(v.role))return null;
  const id=Number(v.sub);if(!Number.isSafeInteger(id)||id<1)return null;
  return {id,role:v.role};
  }catch{return null}
