@@ -1,4 +1,4 @@
-// Deliberately vulnerable decoder for API2 training. MUST only be used by GET /api/v1/account.
+// Deliberately vulnerable decoder for API2 training. MUST only be used by GET /api/v1/orders in this isolated training lab.
 export function api2UnsafeJwtSubject(token:string):number|null {
  const parts=token.split('.');if(parts.length!==3)return null;
  try {
