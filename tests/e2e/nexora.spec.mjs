@@ -7,7 +7,7 @@ const admin={email:'admin@tech-store.com',password:'AdminDemo!2026'};
 
 async function reset(request){
   if(process.env.NEXORA_E2E_ALLOW_RESET!=='YES')throw new Error('Refusing destructive E2E tests: explicitly set NEXORA_E2E_ALLOW_RESET=YES on an isolated training deployment.');
-  const response=await request.post(base+'/api/v1/admin/lab/reset',{data:{...admin,confirmation:'RESET LAB'}});
+  const response=await request.post(base+'/api/v1/admin/lab/reset',{data:{confirmation:true}});
   expect(response.ok(),await response.text()).toBeTruthy();
   expect((await response.json()).reset).toBe(true);
 }
@@ -35,7 +35,11 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     }
     await expect(page.locator('body')).not.toContainText(/@(nexora\.example|superinsecuretechstore\.example)/);
     await page.getByRole('button',{name:/Reset lab data/i}).click();
-    await expect(page.getByLabel('Administrator email')).toHaveValue('admin@tech-store.com');
+    await expect(page.getByRole('dialog',{name:'Reset all lab data?'})).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(2);
+    await expect(page.getByRole('dialog').locator('input')).toHaveCount(0);
+    await page.getByRole('button',{name:'Cancel'}).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.goto('/login');
     await expect(page.getByLabel('Email')).toHaveValue('alice@tech-store.com');
     const openapi=await (await request.get(base+'/api/openapi.json')).text();
@@ -227,8 +231,6 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     expect((await beforeReset.json()).product.price).toBe('900.00');
     await page.goto('/');
     await page.getByRole('button',{name:'Reset Lab Data'}).click();
-    await page.getByLabel('Administrator password').fill(admin.password);
-    await page.getByLabel('Type RESET LAB to confirm').fill('RESET LAB');
     await page.getByRole('button',{name:'Confirm reset'}).click();
     await expect(page.getByText(/Lab restored/)).toBeVisible();
     const product=await request.get(base+'/api/v1/products/1100');
