@@ -16,7 +16,7 @@ for(const path of relevant){
     'apps/api/src/security.ts':[/v\.iss==='nexora-shop'&&v\.aud==='nexora-api'/],
     'apps/api/src/api2.ts':[/payload\.iss==='nexora-shop'&&payload\.aud==='nexora-api'/],
     'apps/storefront/src/main.tsx':[/nexora-tab-auth-v1/,/nexora-guest-cart-v1/,/nexora\.example/],
-    'apps/api/test/rebrand-migration.test.mjs':[/nexora/],
+    'apps/api/test/rebrand-migration.test.mjs':[/nexora/i],
     'tests/e2e/tech-store.spec.mjs':[/nexora/],
   };
   const permitted=legacyLinePatterns[path]??[];
