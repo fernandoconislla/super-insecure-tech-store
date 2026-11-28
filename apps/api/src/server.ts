@@ -45,9 +45,7 @@ let labResetBusy=false;
 app.post('/api/v1/admin/lab/reset',async c=>{
  if(labResetBusy)return c.json({error:'Reset already in progress'},409);
  const body=await parseBody(c);
- if(body?.confirmation!=='RESET LAB'||typeof body?.email!=='string'||typeof body?.password!=='string')return c.json({error:'Confirmation and administrator credentials required'},400);
- const admin=db.prepare("SELECT id,password_hash,role FROM users WHERE email=?").get(body.email.toLowerCase()) as {id:number;password_hash:string;role:string}|undefined;
- if(!admin||admin.role!=='admin'||admin.id!==900||!validatePassword(body.password,admin.password_hash))return c.json({error:'Invalid administrator credentials'},403);
+ if(body?.confirmation!==true)return c.json({error:'Explicit reset confirmation required'},400);
  labResetBusy=true;
  const supplierFile=process.env.SUPPLIER_DB??'/supplier-data/products.json';
  let supplierSnapshot:Buffer|null=null,supplierWasReset=false;
