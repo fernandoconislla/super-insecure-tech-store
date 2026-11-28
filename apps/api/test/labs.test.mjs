@@ -11,7 +11,7 @@ test('API5 rejects missing identity and invalid stock',()=>{const db=fixture();a
 
 test('all ten challenge objectives retain the approved Spanish business scenario and question',()=>{
  const source=readFileSync('apps/storefront/src/Challenges.tsx','utf8');
- const entries=[...source.matchAll(/\{id:'(api\d\d)',title:'[^']+',subtitle:'([^']+)',objective:'([^']+)',context:/g)];
+ const entries=[...source.matchAll(/\{id:'(api\d\d)',title:'[^']+',subtitle:'([^']+)',objective:'([^']+)',hints:/g)];
  assert.equal(entries.length,10);
  const ids=entries.map(m=>m[1]);
  assert.deepEqual(ids,Array.from({length:10},(_,i)=>'api'+String(i+1).padStart(2,'0')));
