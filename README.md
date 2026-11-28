@@ -192,7 +192,7 @@ git pull origin main
 docker compose up -d --build --wait
 ```
 
-For a **non-destructive-infrastructure, but destructive-to-lab-state** reset, go to the **lab overview** (`/`) and use **Reset Lab Data**. Supply the demo Shop Admin credentials and type `RESET LAB`. This resets fictional orders, carts, products, and supplier changes, **overwriting your practice progress**. Close or refresh existing browser tabs afterward. A failed reset across the store and supplier may still require verification or a full volume reset; do not assume cross-service atomicity.
+For a **non-destructive-infrastructure, but destructive-to-lab-state** reset, go to the **lab overview** (`/`) and use **Reset Lab Data**. Confirm the reset in the two-button dialog; no additional credentials or typed phrase are required. Anyone able to access this intentionally vulnerable lab can trigger a reset, so keep the deployment on an isolated, trusted network. This resets fictional orders, carts, products, and supplier changes, **overwriting your practice progress**. Close or refresh existing browser tabs afterward. A failed reset across the store and supplier may still require verification or a full volume reset; do not assume cross-service atomicity.
 
 **Troubleshooting quick checks:**
 
