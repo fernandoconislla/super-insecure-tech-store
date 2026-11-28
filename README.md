@@ -2,7 +2,7 @@
 
 **OWASP API Security Top 10:2023 — Intentionally Vulnerable E-Commerce Application**
 
-[![Validate Super Insecure Tech Store](https://github.com/fernandoconislla/nexora-shop/actions/workflows/validate.yml/badge.svg)](https://github.com/fernandoconislla/nexora-shop/actions/workflows/validate.yml)
+[![Validate Super Insecure Tech Store](https://github.com/fernandoconislla/super-insecure-tech-store/actions/workflows/validate.yml/badge.svg)](https://github.com/fernandoconislla/super-insecure-tech-store/actions/workflows/validate.yml)
 
 Super Insecure Tech Store is a realistic, fictional online store built for hands-on **API security testing**. Explore customer accounts, shopping carts, orders, administrator functions, and a separate supplier portal while investigating **all ten categories of the OWASP API Security Top 10:2023**.
 
@@ -27,7 +27,7 @@ Super Insecure Tech Store is a realistic, fictional online store built for hands
 
 The application models an e-commerce workflow with **Super Insecure Tech Store** (customers, cart, checkout, order history, administration) and **Meridian Supply** (an independently managed fictional supplier). It includes a local internal HTTP target for SSRF training, REST API documentation, and a Resource Monitor.
 
-The deployment uses **one Docker Compose service/container** running multiple processes (Node.js API, React storefront via Nginx, supplier portal, internal target, and monitoring). It persists store and supplier state in separate named Docker volumes. The checkout uses simulated payments only.
+The deployment uses **one Docker Compose service/container** running multiple processes (Node.js API, React storefront via Nginx, supplier portal, internal target, and monitoring). It persists store and supplier state in separate named Docker volumes. The existing internal store-volume name is retained solely to preserve data from previously deployed labs; its name does not represent the application brand. The checkout uses simulated payments only.
 
 **Learning path:** open the lab overview → choose one of ten guided challenges → investigate requests with browser DevTools, Burp Suite, Postman, or cURL → compare behavior with the walkthrough → restore the starting data when needed.
 
@@ -86,8 +86,8 @@ If `docker info` fails, ensure the Docker daemon or Docker Desktop is running. O
 ### Linux / Kali Linux
 
 ```bash
-git clone https://github.com/fernandoconislla/nexora-shop.git
-cd nexora-shop
+git clone https://github.com/fernandoconislla/super-insecure-tech-store.git
+cd super-insecure-tech-store
 docker compose up -d --build --wait
 docker compose ps
 ```
@@ -99,15 +99,15 @@ In environments where Docker requires elevated permissions, prefix Docker comman
 Install Git and Docker Desktop first; ensure Docker Desktop is running in **Linux containers** mode.
 
 ```powershell
-git clone https://github.com/fernandoconislla/nexora-shop.git
-cd nexora-shop
+git clone https://github.com/fernandoconislla/super-insecure-tech-store.git
+cd super-insecure-tech-store
 docker compose up -d --build --wait
 docker compose ps
 ```
 
 ### Confirm the installation
 
-A healthy deployment should show **one Compose service**, `nexora`, with a running/healthy container. Open:
+A healthy deployment should show **one Compose service**, `tech-store`, with a running/healthy container. Open:
 
 - **Lab overview:** http://127.0.0.1:8090/
 - **Storefront:** http://127.0.0.1:8090/shop
@@ -118,7 +118,7 @@ If the container is not healthy, inspect:
 
 ```sh
 docker compose ps
-docker compose logs --tail=100 nexora
+docker compose logs --tail=100 tech-store
 ```
 
 ### Access from another VM or computer
@@ -130,13 +130,13 @@ For a **same-host-only** deployment, override the default all-interface binding:
 Linux / Kali:
 
 ```bash
-NEXORA_BIND_ADDRESS=127.0.0.1 docker compose up -d --build --wait
+TECH_STORE_BIND_ADDRESS=127.0.0.1 docker compose up -d --build --wait
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:NEXORA_BIND_ADDRESS = "127.0.0.1"
+$env:TECH_STORE_BIND_ADDRESS = "127.0.0.1"
 docker compose up -d --build --wait
 ```
 
@@ -172,12 +172,12 @@ Do not reuse these credentials anywhere else.
 
 ## Lab management
 
-Run these commands from the **`nexora-shop` repository directory**:
+Run these commands from the **`super-insecure-tech-store` repository directory**:
 
 | Task | Command | Data impact |
 | --- | --- | --- |
 | Show status | `docker compose ps` | None |
-| View logs | `docker compose logs -f nexora` | None |
+| View logs | `docker compose logs -f tech-store` | None |
 | Stop the stack | `docker compose stop` | Preserves data |
 | Start an existing stack | `docker compose start` | Preserves data |
 | Restart the stack | `docker compose restart` | Preserves data |
@@ -185,7 +185,7 @@ Run these commands from the **`nexora-shop` repository directory**:
 | Stop/remove containers | `docker compose down` | Preserves named volumes |
 | **Delete lab data and rebuild** | `docker compose down --volumes` then `docker compose up -d --build --wait` | **Deletes this project's persisted lab data** |
 
-To update to the latest `main` branch:
+To update to the latest `main` branch (the first rebuild after the rebrand automatically migrates the existing SQLite filename within the original store volume):
 
 ```bash
 git pull origin main
@@ -199,7 +199,7 @@ For a **non-destructive-infrastructure, but destructive-to-lab-state** reset, go
 - **`docker: command not found` / Compose missing:** install Docker and Compose v2; check `docker compose version`.
 - **Cannot connect to Docker daemon:** start Docker Engine/Desktop; on Linux, inspect socket permissions.
 - **Port already allocated (8090/8091/8092):** identify and stop the conflicting process before starting Super Insecure Tech Store.
-- **Container exits or fails health check:** run `docker compose ps` and `docker compose logs --tail=100 nexora`.
+- **Container exits or fails health check:** run `docker compose ps` and `docker compose logs --tail=100 tech-store`.
 - **Cannot access from another VM:** verify the host's IP, VM network mode, host firewall, and published bindings; do not replace the remote IP with `localhost`.
 - **Scenarios show unexpected orders/stock/prices:** the lab is stateful; use Reset Lab Data to return to the seeded state.
 - **After updating code, the interface looks outdated:** rebuild and reload the browser; check the active container with `docker compose ps`.
@@ -218,7 +218,7 @@ Repository resources:
 - [Supplier and internal services](services/)
 - [Seeded database](database/)
 - [HTTP scenario regression tests](scripts/smoke.mjs)
-- [Playwright Chromium browser tests](tests/e2e/nexora.spec.mjs)
+- [Playwright Chromium browser tests](tests/e2e/tech-store.spec.mjs)
 - [CI workflow](.github/workflows/validate.yml)
 
 The automated pipeline builds the application, runs data/unit tests and HTTP OWASP scenario tests, checks Docker deployment, and runs **eight Chromium end-to-end test cases** covering the checkout journey, login/session handling, challenge navigation, administration, browser-based API10 XSS execution, reset, and a mobile-width overflow check. These checks are regression coverage, **not a guarantee of every OS, screen size, or failure mode**.
@@ -227,8 +227,8 @@ The automated pipeline builds the application, runs data/unit tests and HTTP OWA
 
 ```bash
 npm install
-npm run build -w @nexora/api
-npm run build -w @nexora/storefront
+npm run build -w @tech-store/api
+npm run build -w @tech-store/storefront
 npm run test:data
 ```
 
@@ -238,10 +238,10 @@ npm run test:data
 # Only on a disposable isolated installation after docker compose up:
 node scripts/smoke.mjs
 npx playwright install chromium
-NEXORA_E2E_ALLOW_RESET=YES npm run test:e2e
+TECH_STORE_E2E_ALLOW_RESET=YES npm run test:e2e
 ```
 
-On Windows PowerShell, set `$env:NEXORA_E2E_ALLOW_RESET = "YES"` before `npm run test:e2e`. **Do not run either suite against an installation whose practice data you want to keep.** The GitHub Actions workflow uses a disposable Compose environment and removes its volumes at the end.
+On Windows PowerShell, set `$env:TECH_STORE_E2E_ALLOW_RESET = "YES"` before `npm run test:e2e`. **Do not run either suite against an installation whose practice data you want to keep.** The GitHub Actions workflow uses a disposable Compose environment and removes its volumes at the end.
 
 ## Security notice
 
