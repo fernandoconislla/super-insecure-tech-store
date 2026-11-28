@@ -14,17 +14,14 @@ const challenges=[
 ];
 export default function Welcome({enter}:{enter:()=>void}){
  const [resetOpen,setResetOpen]=useState(false);
- const [email,setEmail]=useState('admin@tech-store.com');
- const [password,setPassword]=useState('');
- const [confirmation,setConfirmation]=useState('');
  const [busy,setBusy]=useState(false);
  const [result,setResult]=useState('');
  const origin=typeof window==='undefined'?'http://localhost':window.location.protocol+'//'+window.location.hostname;
  const url=(port:number,path='')=>origin+':'+port+path;
  async function reset(e:React.FormEvent){
-  e.preventDefault();if(busy||confirmation!=='RESET LAB')return;
+  e.preventDefault();if(busy)return;
   setBusy(true);setResult('');
-  try{const r=await fetch('/api/v1/admin/lab/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,confirmation})});const data=await r.json();if(!r.ok)throw Error(data.error||'Reset failed');setResetOpen(false);setPassword('');setConfirmation('');setResult('Lab restored. Refresh any open store or supplier tabs before continuing.')}
+  try{const r=await fetch('/api/v1/admin/lab/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirmation:true})});const data=await r.json();if(!r.ok)throw Error(data.error||'Reset failed');setResetOpen(false);setResult('Lab restored. Refresh any open store or supplier tabs before continuing.')}
   catch(e){setResult(e instanceof Error?e.message:'Reset failed')}
   finally{setBusy(false)}
  }
@@ -41,6 +38,6 @@ export default function Welcome({enter}:{enter:()=>void}){
    <section className="guide-section"><small className="guide-overline">05 / SECURITY CHALLENGES</small><h2>Explore the Security Challenges</h2><p><strong>OWASP API Security Top 10:2023.</strong> Ten hands-on scenarios to explore API requests, understand their behavior and learn how security flaws affect real shopping workflows.</p><div className="guide-grid guide-two">{challenges.map((ch,i)=><a className="guide-challenge guide-challenge-link" key={ch[0]} href={'/challenges?api=api'+String(i+1).padStart(2,'0')}><span className="guide-challenge-title"><b>{ch[0]}</b><strong>{ch[1]}</strong><span aria-hidden="true">↗</span></span><span className="guide-challenge-description">{ch[2]}</span></a>)}</div><a className="guide-all-challenges" href="/challenges">Browse all challenges <span aria-hidden="true">→</span></a></section>
    <div className="guide-safety"><strong>Authorized training only.</strong> This application is intentionally vulnerable. Keep it on an isolated network, do not expose it to the internet and do not use real personal information.</div>
   </main><footer className="welcome-footer">SUPER INSECURE TECH STORE · API SECURITY TRAINING ENVIRONMENT</footer>
-  {resetOpen&&<div className="guide-backdrop" role="presentation"><div className="guide-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title"><h2 id="reset-title">Reset all lab data?</h2><p>This will permanently restore the starting data of Super Insecure Tech Store and Meridian Supply. This action cannot be undone.</p><form onSubmit={reset}><label>Administrator email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Administrator password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Type RESET LAB to confirm<input required value={confirmation} onChange={e=>setConfirmation(e.target.value)} autoComplete="off"/></label>{result&&<p role="alert" className="guide-message">{result}</p>}<div className="guide-modal-actions"><button type="button" disabled={busy} onClick={()=>{setResetOpen(false);setResult('')}}>Cancel</button><button type="submit" className="guide-danger" disabled={busy||confirmation!=='RESET LAB'}>{busy?'Resetting…':'Confirm reset'}</button></div></form></div></div>}
+  {resetOpen&&<div className="guide-backdrop" role="presentation"><div className="guide-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title"><h2 id="reset-title">Reset all lab data?</h2><p>This will permanently restore the starting data of Super Insecure Tech Store and Meridian Supply. This action cannot be undone.</p><form onSubmit={reset}>{result&&<p role="alert" className="guide-message">{result}</p>}<div className="guide-modal-actions"><button type="button" disabled={busy} onClick={()=>{setResetOpen(false);setResult('')}}>Cancel</button><button type="submit" className="guide-danger" disabled={busy}>{busy?'Resetting…':'Confirm reset'}</button></div></form></div></div>}
  </div>
 }
