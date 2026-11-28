@@ -11,7 +11,7 @@ for(const path of relevant){
   // Legacy data references are allowed only where required to migrate old databases,
   // preserve signed existing sessions or test that compatibility explicitly.
   const legacyLinePatterns={
-    'compose.yaml':[/nexora_data/], // Preserve the existing named volume across upgrades.
+    'scripts/migrate-legacy-volume.sh':[/nexora_data/], // Historical Docker volume identification during optional migration.
     'apps/api/src/db.ts':[/nexora\.db/,/nexora\.example/,/description LIKE 'Nexora /],
     'apps/api/src/security.ts':[/v\.iss==='nexora-shop'&&v\.aud==='nexora-api'/],
     'apps/api/src/api2.ts':[/payload\.iss==='nexora-shop'&&payload\.aud==='nexora-api'/],
