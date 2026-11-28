@@ -9,9 +9,10 @@ test('persistent pre-rebrand SQLite data migrates without losing student changes
   if(!existsSync('apps/api/dist/db.js'))return t.skip('Build API before migration integration test');
   const dir=mkdtempSync(join(tmpdir(),'sits-migration-'));
   const originalDbPath=process.env.DB_PATH;
-  const dbFile=join(dir,'legacy.db');
+  const dbFile=join(dir,'tech-store.db');
+  const legacyFile=join(dir,'nexora.db');
   try{
-    const old=new DatabaseSync(dbFile);
+    const old=new DatabaseSync(legacyFile);
     old.exec(readFileSync('database/schema.sql','utf8'));
     old.exec(readFileSync('database/seed.sql','utf8'));
     for(const [name,priorDomain] of [['alice','nexora.example'],['bob','superinsecuretechstore.example'],['admin','superinsecuretechstore.example']]){
@@ -26,6 +27,8 @@ test('persistent pre-rebrand SQLite data migrates without losing student changes
     process.env.DB_PATH=dbFile;
     const {initialize}=await import('../dist/db.js?rebrand-migration-regression');
     let db=initialize();
+    assert.equal(existsSync(dbFile),true,'old database should migrate to canonical filename');
+    assert.equal(existsSync(legacyFile),false,'old database file should be migrated without losing data');
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n,3);
     assert.equal(db.prepare('SELECT email FROM users WHERE id=101').get().email,'alice@tech-store.com');
     assert.equal(db.prepare('SELECT email FROM users WHERE id=102').get().email,'bob@tech-store.com');
