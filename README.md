@@ -45,7 +45,7 @@ The deployment uses **one Docker Compose service/container** running multiple pr
 | Category | Intentional training scenario |
 | --- | --- |
 | [API01: Broken Object Level Authorization](http://127.0.0.1:8090/challenges?api=api01) | Alice requests an order belonging to Bob by changing its ID. |
-| [API02: Broken Authentication](http://127.0.0.1:8090/challenges?api=api02) | A specific order-history API accepts a tampered JWT subject. |
+| [API02: Broken Authentication](http://127.0.0.1:8090/challenges?api=api02) | The storefront order-history API accepts a tampered JWT subject. |
 | [API03: Broken Object Property Level Authorization](http://127.0.0.1:8090/challenges?api=api03) | A client-controlled checkout item price changes the recorded total. |
 | [API04: Unrestricted Resource Consumption](http://127.0.0.1:8090/challenges?api=api04) | Expensive product searches and large responses affect resource usage. |
 | [API05: Broken Function Level Authorization](http://127.0.0.1:8090/challenges?api=api05) | A customer calls a product-management function intended for administrators. |
