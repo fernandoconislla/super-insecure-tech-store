@@ -2,9 +2,9 @@ import { DatabaseSync } from 'node:sqlite';
 import type {DatabaseSync as DbType} from 'node:sqlite';
 import {ensureDemoPayments} from './payments.js';
 import {ensureDemoPasswords} from './security.js';
-import { readFileSync, mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-const dbPath = process.env.DB_PATH ?? resolve('data/nexora.db');
+import { readFileSync, mkdirSync, existsSync, renameSync } from 'node:fs';
+import { dirname, resolve, join, basename } from 'node:path';
+const dbPath = process.env.DB_PATH ?? resolve('data/tech-store.db');
 const schemaPath = resolve('database/schema.sql');
 const seedPath = resolve('database/seed.sql');
 function restoreCatalog(db:DatabaseSync,insideTransaction=false){
@@ -35,6 +35,11 @@ export function resetLabData(db:DbType){
 export function databasePath() { return dbPath; }
 export function initialize(force = false) {
   mkdirSync(dirname(dbPath), {recursive: true});
+  // Preserve an existing store database when upgrading from the original filename.
+  if(basename(dbPath)==='tech-store.db'&&!existsSync(dbPath)){
+    const oldPath=join(dirname(dbPath),'nexora.db');
+    if(existsSync(oldPath))renameSync(oldPath,dbPath);
+  }
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000;');
   if (force) {
