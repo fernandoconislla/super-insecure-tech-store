@@ -1,12 +1,12 @@
 {
-  "name": "nexora-shop",
+  "name": "super-insecure-tech-store",
   "private": true,
   "workspaces": [
     "apps/*"
   ],
   "scripts": {
-    "dev:api": "npm run dev -w @nexora/api",
-    "dev:web": "npm run dev -w @nexora/storefront",
+    "dev:api": "npm run dev -w @tech-store/api",
+    "dev:web": "npm run dev -w @tech-store/storefront",
     "test:data": "node --experimental-strip-types --test apps/api/test/*.test.mjs",
     "test:e2e": "playwright test"
   },

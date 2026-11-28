@@ -1,12 +1,12 @@
 services:
-  nexora:
+  tech-store:
     build:
       context: .
       dockerfile: docker/single/Dockerfile
     ports:
-      - '${NEXORA_BIND_ADDRESS:-0.0.0.0}:8090:8090'
-      - '${NEXORA_BIND_ADDRESS:-0.0.0.0}:8091:8091'
-      - '${NEXORA_BIND_ADDRESS:-0.0.0.0}:8092:8092'
+      - '${TECH_STORE_BIND_ADDRESS:-0.0.0.0}:8090:8090'
+      - '${TECH_STORE_BIND_ADDRESS:-0.0.0.0}:8091:8091'
+      - '${TECH_STORE_BIND_ADDRESS:-0.0.0.0}:8092:8092'
     volumes:
       - nexora_data:/data
       - supplier_data:/supplier-data

@@ -1,12 +1,12 @@
 import {test,expect} from '@playwright/test';
 
-const base=process.env.NEXORA_BASE??'http://127.0.0.1:8090';
-const supplier=process.env.NEXORA_SUPPLIER??'http://127.0.0.1:8091';
+const base=process.env.TECH_STORE_BASE??'http://127.0.0.1:8090';
+const supplier=process.env.TECH_STORE_SUPPLIER??'http://127.0.0.1:8091';
 const alice={email:'alice@tech-store.com',password:'AliceDemo!2026'};
 const admin={email:'admin@tech-store.com',password:'AdminDemo!2026'};
 
 async function reset(request){
-  if(process.env.NEXORA_E2E_ALLOW_RESET!=='YES')throw new Error('Refusing destructive E2E tests: explicitly set NEXORA_E2E_ALLOW_RESET=YES on an isolated training deployment.');
+  if(process.env.TECH_STORE_E2E_ALLOW_RESET!=='YES')throw new Error('Refusing destructive E2E tests: explicitly set TECH_STORE_E2E_ALLOW_RESET=YES on an isolated training deployment.');
   const response=await request.post(base+'/api/v1/admin/lab/reset',{data:{confirmation:true}});
   expect(response.ok(),await response.text()).toBeTruthy();
   expect((await response.json()).reset).toBe(true);
@@ -55,7 +55,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
         sessionStorage.setItem('nexora-tab-auth-v1',JSON.stringify({account:{id:101,email,display_name:'Alice Morgan',role:'customer'},token}));
       },{email:'alice@'+formerDomain,token});
       await page.reload();
-      await expect.poll(()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('nexora-tab-auth-v1')).account.email)).toBe('alice@tech-store.com');
+      await expect.poll(()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('tech-store-tab-auth-v1')).account.email)).toBe('alice@tech-store.com');
       await expect(page.getByRole('button',{name:/Alice/})).toBeVisible();
     }
   });
@@ -70,7 +70,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     const generated=await request.get(base+'/api/v1/products/2000');
     expect(generated.ok()).toBe(true);
     expect((await generated.json()).product.description).toMatch(/^Super Insecure Tech Store /);
-    const monitor=await request.get((process.env.NEXORA_MONITOR??'http://127.0.0.1:8092')+'/');
+    const monitor=await request.get((process.env.TECH_STORE_MONITOR??'http://127.0.0.1:8092')+'/');
     expect(monitor.ok()).toBe(true);
     expect(await monitor.text()).toContain('SUPER INSECURE TECH STORE / PERFORMANCE');
     await page.goto('/');
@@ -169,7 +169,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
   test('invalid saved JWT produces a sign-in prompt instead of a cart failure',async({page})=>{
     await page.goto('/shop');
     await page.evaluate(()=>{
-      sessionStorage.setItem('nexora-tab-auth-v1',JSON.stringify({account:{id:101,email:'alice@tech-store.com',display_name:'Alice Morgan',role:'customer'},token:'invalid.jwt.signature'}));
+      sessionStorage.setItem('tech-store-tab-auth-v1',JSON.stringify({account:{id:101,email:'alice@tech-store.com',display_name:'Alice Morgan',role:'customer'},token:'invalid.jwt.signature'}));
     });
     await page.reload();
     await expect(page.getByRole('heading',{name:'Sign in to Super Insecure Tech Store'})).toBeVisible();

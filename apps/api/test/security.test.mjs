@@ -10,6 +10,9 @@ test.after(()=>rmSync(dir,{recursive:true,force:true}));
 test('valid issued token authenticates only its actual subject',()=>{
   const t=issueToken({sub:'101',role:'customer'});
   assert.deepEqual(verifyToken(t),{id:101,role:'customer'});
+  const claims=JSON.parse(Buffer.from(t.split('.')[1],'base64url').toString());
+  assert.equal(claims.iss,'super-insecure-tech-store');
+  assert.equal(claims.aud,'tech-store-api');
 });
 test('tampering JWT subject invalidates signature',()=>{
   const token=issueToken({sub:'101',role:'customer'});
