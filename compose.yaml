@@ -8,7 +8,7 @@ services:
       - '${TECH_STORE_BIND_ADDRESS:-0.0.0.0}:8091:8091'
       - '${TECH_STORE_BIND_ADDRESS:-0.0.0.0}:8092:8092'
     volumes:
-      - nexora_data:/data
+      - tech_store_data:/data
       - supplier_data:/supplier-data
     extra_hosts:
       - 'internal-target:127.0.0.1'
@@ -24,5 +24,6 @@ services:
       start_period: 60s
       retries: 8
 volumes:
-  nexora_data: {}
+  tech_store_data:
+    name: ${TECH_STORE_DATA_VOLUME:-tech_store_data}
   supplier_data: {}
