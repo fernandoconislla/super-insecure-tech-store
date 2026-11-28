@@ -10,7 +10,7 @@ export default defineConfig({
   timeout:45_000,
   expect:{timeout:12_000},
   use:{
-    baseURL:process.env.NEXORA_BASE??'http://127.0.0.1:8090',
+    baseURL:process.env.TECH_STORE_BASE??'http://127.0.0.1:8090',
     headless:true,
     viewport:{width:1366,height:900},
     trace:'retain-on-failure',
