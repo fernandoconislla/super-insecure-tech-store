@@ -27,7 +27,7 @@ Super Insecure Tech Store is a realistic, fictional online store built for hands
 
 The application models an e-commerce workflow with **Super Insecure Tech Store** (customers, cart, checkout, order history, administration) and **Meridian Supply** (an independently managed fictional supplier). It includes a local internal HTTP target for SSRF training, REST API documentation, and a Resource Monitor.
 
-The deployment uses **one Docker Compose service/container** running multiple processes (Node.js API, React storefront via Nginx, supplier portal, internal target, and monitoring). It persists store and supplier state in separate named Docker volumes. The existing internal store-volume name is retained solely to preserve data from previously deployed labs; its name does not represent the application brand. The checkout uses simulated payments only.
+The deployment uses **one Docker Compose service/container** running multiple processes (Node.js API, React storefront via Nginx, supplier portal, internal target, and monitoring). It persists store and supplier state in separate named Docker volumes. New installations use the canonical store volume **`tech_store_data`** and the existing supplier volume. The checkout uses simulated payments only.
 
 **Learning path:** open the lab overview → choose one of ten guided challenges → investigate requests with browser DevTools, Burp Suite, Postman, or cURL → compare behavior with the walkthrough → restore the starting data when needed.
 
@@ -185,12 +185,33 @@ Run these commands from the **`super-insecure-tech-store` repository directory**
 | Stop/remove containers | `docker compose down` | Preserves named volumes |
 | **Delete lab data and rebuild** | `docker compose down --volumes` then `docker compose up -d --build --wait` | **Deletes this project's persisted lab data** |
 
-To update to the latest `main` branch (the first rebuild after the rebrand automatically migrates the existing SQLite filename within the original store volume):
+To update an installation already using the **`tech_store_data`** volume:
 
 ```bash
 git pull origin main
 docker compose up -d --build --wait
 ```
+
+### Upgrading from a previous Docker volume name
+
+**Important:** If an older installation used the historical store volume, a regular `docker compose up` with the new Compose configuration will create a **new empty** `tech_store_data` volume. The old store data is **not deleted**, but it is not automatically attached. Migrate it **before** continuing existing lab work. Do not use `docker compose down --volumes` during this migration.
+
+Identify the original Docker volume:
+
+```bash
+docker volume ls --format '{{.Name}}' | grep '_nexora_data$'
+```
+
+For example, if the original volume is `super-insecure-tech-store_nexora_data`, migrate its contents to the canonical volume (the script stops the existing container, refuses to overwrite an occupied destination, and preserves the source volume):
+
+```bash
+bash scripts/migrate-legacy-volume.sh super-insecure-tech-store_nexora_data
+docker compose up -d --build --wait
+```
+
+Use the **actual volume name** reported by Docker. If several old volumes appear, identify which corresponds to this deployment before choosing one. The supplier's existing `supplier_data` volume is unchanged. The backend also migrates the old SQLite filename inside the copied volume on first startup.
+
+If you only want to **reattach the old volume without copying it**, set `TECH_STORE_DATA_VOLUME` to its complete Docker volume name before executing Compose. This is intended as a compatibility option, not the default installation.
 
 For a **non-destructive-infrastructure, but destructive-to-lab-state** reset, go to the **lab overview** (`/`) and use **Reset Lab Data**. Confirm the reset in the two-button dialog; no additional credentials or typed phrase are required. Anyone able to access this intentionally vulnerable lab can trigger a reset, so keep the deployment on an isolated, trusted network. This resets fictional orders, carts, products, and supplier changes, **overwriting your practice progress**. Close or refresh existing browser tabs afterward. A failed reset across the store and supplier may still require verification or a full volume reset; do not assume cross-service atomicity.
 
