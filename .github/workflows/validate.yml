@@ -44,8 +44,20 @@ jobs:
           test -s /tmp/api09-assets.txt
       - name: SQLite fixture tests
         run: npm run test:data
-      - name: Check Compose
-        run: docker compose config --quiet
+      - name: Check Compose and canonical store volume
+        shell: bash
+        run: |
+          docker compose config --quiet
+          docker compose config --format json | node -e '
+            let s="";
+            process.stdin.on("data",x=>s+=x).on("end",()=>{
+              const config=JSON.parse(s);
+              if(!config.volumes?.tech_store_data || config.volumes.tech_store_data.name!=="tech_store_data")process.exit(1);
+              if(config.volumes.nexora_data)process.exit(1);
+              if(!config.services?.["tech-store"]?.volumes?.some(v=>v.source==="tech_store_data"&&v.target==="/data"))process.exit(1);
+            })
+          '
+          bash -n scripts/migrate-legacy-volume.sh
       - name: Run containers
         run: docker compose up --build -d --wait
       - name: Verify single-container architecture
