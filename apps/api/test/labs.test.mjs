@@ -9,13 +9,18 @@ test('API1 does not permit an absent identity',()=>{const db=fixture();assert.eq
 test('API5 reproduces customer stock edit with trusted auth identity',()=>{const db=fixture();const result=labUpdateProduct(db,1000,{stock:50},101);assert.equal(result.status,200);assert.equal(db.prepare('SELECT stock FROM products WHERE id=1000').get().stock,50);db.close()});
 test('API5 rejects missing identity and invalid stock',()=>{const db=fixture();assert.equal(labUpdateProduct(db,1000,{stock:50},0).status,401);assert.equal(labUpdateProduct(db,1000,{stock:-1},101).status,422);db.close()});
 
-test('all ten learning objectives present an investigation, not exploitation instructions',()=>{
+test('all ten challenge objectives retain the approved Spanish business scenario and question',()=>{
  const source=readFileSync('apps/storefront/src/Challenges.tsx','utf8');
- const objectives=[...source.matchAll(/\{id:'api\d\d',title:'[^']+',objective:'((?:\\.|[^'\\])*)',context:/g)].map(match=>match[1]);
- assert.equal(objectives.length,10);
- for(const objective of objectives){
-   assert.match(objective,/\?$/);
-   assert.match(objective,/(Would it be possible|Could an overlooked|Could manipulated|Could malicious JavaScript)/);
-   assert.doesNotMatch(objective,/^(Sign in|Open |Explore |Capture |Change |Repeat |Inspect |Modify )/);
+ const entries=[...source.matchAll(/\{id:'(api\d\d)',title:'[^']+',subtitle:'([^']+)',objective:'([^']+)',context:/g)];
+ assert.equal(entries.length,10);
+ const ids=entries.map(m=>m[1]);
+ assert.deepEqual(ids,Array.from({length:10},(_,i)=>'api'+String(i+1).padStart(2,'0')));
+ for(const [,id,subtitle,objective] of entries){
+   assert.ok(subtitle.trim().length>10,id+' lacks its Spanish vulnerability category');
+   assert.match(objective,/\.[ ]¿Será posible .*\?$/,id+' must have business context and an investigative question');
+   assert.doesNotMatch(objective,/^(Inicia |Abre |Captura |Cambia |Repite |Inspecciona |Modifica )/,id);
  }
+ assert.match(entries.find(m=>m[1]==='api02')[3],/tokens JWT/);
+ assert.match(entries.find(m=>m[1]==='api10')[3],/JavaScript malicioso/);
+ assert.doesNotMatch(entries.find(m=>m[1]==='api10')[3],/precios|precio/);
 });
