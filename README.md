@@ -37,7 +37,7 @@ The deployment uses **one Docker Compose service/container** running multiple pr
 - **Accounts:** Alice, Bob, and Shop Admin with distinct permissions and seeded data.
 - **Administration:** catalog editing, supplier synchronization, and a live CPU/RAM/latency Resource Monitor.
 - **Supplier portal:** separate Meridian Supply interface with its own demo login and product feed.
-- **Security challenges:** ten objectives with progressive hints, technical walkthroughs, expected results, root causes, remediation, and verification-after-fix criteria.
+- **Security challenges:** ten objectives with technical walkthroughs, expected results, root causes, remediation, and verification-after-fix criteria.
 - **Repeatable lab:** Reset Lab Data, seeded database, synthetic catalog for API04, and automated HTTP/browser regression tests.
 
 ## OWASP API Security Top 10:2023
