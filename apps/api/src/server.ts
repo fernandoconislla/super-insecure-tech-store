@@ -12,7 +12,6 @@ import {labReadOrder,labUpdateProduct} from './labs.js';
 import {api2UnsafeJwtSubject} from './api2.js';
 import {usd,publicProduct,publicCart,publicOrder,publicSupplier,centsFromUsd} from './money.js';
 import {getCart,addToCart,mergeGuestCart,updateCartItem,removeCartItem,checkoutCart} from './cart.js';
-import {api6BuyOne} from './api6.js';
 import {api9LegacyOrders} from './api9.js';
 import {api8InvalidOrderError} from './api8.js';
 import {api4Search,api4List} from './api4.js';
@@ -90,7 +89,6 @@ app.get('/api/v1/products',c=>{const r=api4List(db,c.req.query('limit'),c.req.qu
 app.get('/api/v1/products/:id',c=>{const id=parseId(c.req.param('id'));if(id===null)return c.json({error:'Invalid product ID'},400);const product=db.prepare('SELECT '+fields+' FROM products WHERE id=?').get(id);return product?c.json({product:publicProduct(product)}):c.json({error:'Product not found'},404)});
 app.on('OPTIONS','/api/v1/products/:id',c=>{const id=parseId(c.req.param('id'));if(id===null)return c.json({error:'Invalid ID'},400);return c.body(null,204,{'Allow':'GET, HEAD, PATCH, OPTIONS'});});
 app.patch('/api/v1/products/:id',async c=>{const a=authenticate(c);if(!a)return c.json({error:'Unauthorized'},401);const id=parseId(c.req.param('id'));if(id===null)return c.json({error:'Invalid ID'},400);const body=await parseBody(c);if(body&&typeof body==='object'&&!Array.isArray(body)&&'price' in body){const cents=centsFromUsd(body.price);if(cents===null)return c.json({error:'Invalid price'},422);body.price_cents=cents;delete body.price}const r=labUpdateProduct(db,id,body,a.id);return c.json(r.status===200?{product:publicProduct(r.product)}:{error:r.error},r.status as any)});
-app.post('/api/v1/purchases',async c=>{const a=authenticate(c);if(!a)return c.json({error:'Unauthorized'},401);if(a.role!=='customer')return c.json({error:'Customer role required'},403);const body=await parseBody(c);if(!body||Object.keys(body).length!==1||!Number.isSafeInteger(body.product_id))return c.json({error:'Invalid product'},422);const r=api6BuyOne(db,a.id,body.product_id);return c.json(r.status===201?{order_id:r.order_id,status:'confirmed'}:{error:r.error},r.status as any)});
 app.post('/api/v1/products/:id/image/import',async c=>{
  const a=authenticate(c);if(!a)return c.json({error:'Unauthorized'},401);if(a.role!=='admin')return c.json({error:'Forbidden'},403);
  const id=parseId(c.req.param('id'));if(id===null)return c.json({error:'Invalid product'},400);
