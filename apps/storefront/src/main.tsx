@@ -67,25 +67,74 @@ const authKey='tech-store-tab-auth-v1';
 function readTabAuth():{account:Account|null;token:string}{try{const saved=JSON.parse(sessionStorage.getItem(authKey)??'null');if(saved&&typeof saved.token==='string'&&saved.token&&saved.account&&['customer','admin'].includes(saved.account.role))return {account:saved.account as Account,token:saved.token}}catch{}return {account:null,token:''}}
 const tabAuth=readTabAuth();
 function readGuest():GuestLine[]{try{const data=JSON.parse(localStorage.getItem(guestKey)??'[]');return Array.isArray(data)?data.filter(x=>Number.isSafeInteger(x.product_id)&&Number.isSafeInteger(x.quantity)&&x.quantity>=1&&x.quantity<=100):[]}catch{return []}}
+type MonitorSample={cpu:number;ram:number;latency:number};
+type MonitorMetric='cpu'|'ram'|'latency';
+const monitorLabels:Record<MonitorMetric,string>={cpu:'CPU usage',ram:'Memory RSS',latency:'API response latency'};
+
+function MonitorTrend({metric,history}:{metric:MonitorMetric;history:MonitorSample[]}){
+ const values=history.map(item=>item[metric]);
+ const maximum=metric==='cpu'?Math.max(100,...values):Math.max(metric==='ram'?32:10,...values)*1.15;
+ const coordinates=values.map((value,index)=>({
+  x:16+(index*608/29),
+  y:166-(Math.min(value,maximum)/maximum)*142
+ }));
+ const points=coordinates.map(point=>point.x.toFixed(1)+','+point.y.toFixed(1)).join(' ');
+ const area=coordinates.length>=2?'M '+coordinates[0].x.toFixed(1)+' 166 L '+coordinates.map(point=>point.x.toFixed(1)+' '+point.y.toFixed(1)).join(' L ')+' L '+coordinates[coordinates.length-1].x.toFixed(1)+' 166 Z':'';
+ const peak=values.length?Math.max(...values).toFixed(metric==='cpu'?1:0):'—';
+ return <article className={'resource-history resource-history-'+metric}>
+  <div className="resource-history-heading"><div><small>LIVE TREND</small><h3>{monitorLabels[metric]}</h3></div><span>Peak <strong>{peak}</strong> {metric==='cpu'?'%':metric==='ram'?'MB':'ms'}</span></div>
+  <svg viewBox="0 0 640 188" role="img" aria-label={monitorLabels[metric]+' over the last 60 seconds'} preserveAspectRatio="none">
+   {[24,95,166].map((y,i)=><line key={i} x1="16" x2="624" y1={y} y2={y} className="resource-chart-gridline"/>)}
+   {coordinates.length>=2?<><path d={area} className="resource-chart-area"/><polyline points={points} className="resource-chart-line"/><circle cx={coordinates[coordinates.length-1].x} cy={coordinates[coordinates.length-1].y} r="4" className="resource-chart-point"/></>:<text x="320" y="98" className="resource-chart-empty" textAnchor="middle">Collecting live samples…</text>}
+  </svg>
+  <div className="resource-chart-scale"><span>60 seconds ago</span><span>Now · 2s sampling</span></div>
+ </article>
+}
+
 function ResourceMonitor({token}:{token:string}){
- const [metrics,setMetrics]=useState<{cpu:number;ram:number;latency:number}|null>(null);
+ const [metrics,setMetrics]=useState<MonitorSample|null>(null);
  const [error,setError]=useState('');
- const [history,setHistory]=useState<Array<{cpu:number;ram:number;latency:number}>>([]);
+ const [history,setHistory]=useState<MonitorSample[]>([]);
+ const [lastUpdated,setLastUpdated]=useState<Date|null>(null);
  useEffect(()=>{
   let active=true;
+  let busy=false;
+  const controller=new AbortController();
   async function load(){
+   if(busy)return;
+   busy=true;
    try{
-    const r=await fetch('/api/v1/admin/monitor/metrics',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
-    if(!r.ok)throw Error('Unable to retrieve resource metrics');
+    const r=await fetch('/api/v1/admin/monitor/metrics',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});
+    if(!r.ok)throw Error('Unable to retrieve resource metrics (HTTP '+r.status+')');
     const data=await r.json();
-    if(active){setMetrics(data);setHistory(items=>[...items,{cpu:Number(data.cpu),ram:Number(data.ram),latency:Number(data.latency)}].slice(-30));setError('')}
+    const next={cpu:Number(data.cpu),ram:Number(data.ram),latency:Number(data.latency)};
+    if(Object.values(next).some(value=>!Number.isFinite(value)||value<0))throw Error('Invalid resource metrics response');
+    if(active){setMetrics(next);setHistory(items=>[...items,next].slice(-30));setLastUpdated(new Date());setError('')}
    }catch(e){if(active)setError(e instanceof Error?e.message:'Monitor unavailable')}
+   finally{busy=false}
   }
   void load();
   const interval=setInterval(()=>void load(),2000);
-  return()=>{active=false;clearInterval(interval)}
+  return()=>{active=false;clearInterval(interval);controller.abort()}
  },[token]);
- return <section className="panel resource-monitor-panel"><div className="admin-heading"><small>ADMINISTRATION · LIVE MONITORING</small><h1>Resource Monitor <span className="monitor-live" aria-label="Live measurements">● Live</span></h1><p>Observe application resource use while testing API requests. Metrics update every two seconds.</p></div>{error&&<p role="alert" className="error">{error}</p>}<div className="resource-metric-grid">{([['CPU',metrics?.cpu,'%'],['RAM',metrics?.ram,'MB'],['LATENCY',metrics?.latency,'ms']] as const).map(([name,value,unit])=><article className="resource-metric" key={name}><small>{name}</small><strong>{typeof value==='number'?value.toFixed(name==='CPU'?1:0):'—'} <span>{unit}</span></strong></article>)}</div><div className="resource-history-grid">{(['cpu','ram','latency'] as const).map(key=><div className="resource-history" key={key}><h3>{key==='cpu'?'CPU usage':key==='ram'?'Memory RSS':'API response latency'} · Last 60 seconds</h3><svg viewBox="0 0 360 100" preserveAspectRatio="none" role="img" aria-label={key+' recent measurements'}>{history.length>=2&&<polyline fill="none" stroke="var(--nx-green)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={history.map((p,i)=>{const max=Math.max(key==='cpu'?100:1,...history.map(x=>x[key]));return (i*360/Math.max(1,history.length-1))+','+(94-(p[key]/(max*1.1))*85)}).join(' ')}/>}</svg><small>Live data · 2-second sampling</small></div>)}</div><p className="resource-metric-note">Measurements are live snapshots, not fixed benchmarks. Use the API04 walkthrough to compare baseline and load.</p></section>
+ const cards=[
+  {key:'cpu' as const,name:'CPU USAGE',description:'API process · normalized per core',unit:'%',digits:1},
+  {key:'ram' as const,name:'MEMORY RSS',description:'API process · resident memory',unit:'MB',digits:0},
+  {key:'latency' as const,name:'API LATENCY',description:'Monitor-to-API response time',unit:'ms',digits:0}
+ ];
+ return <section className="panel resource-monitor-panel">
+  <div className="resource-monitor-surface">
+   <div className="resource-monitor-top">
+    <div className="admin-heading resource-monitor-heading"><small>ADMINISTRATION / PERFORMANCE</small><h1>Resource Monitor</h1><p>Live application telemetry for controlled API security testing.</p></div>
+    <div className="resource-monitor-connection"><span className={'monitor-live '+(error?'is-offline':'')} role="status">{error?'● Connection lost':metrics?'● Live':'● Connecting'}</span><small>{lastUpdated?'Last sample: '+lastUpdated.toLocaleTimeString():'Waiting for first sample'}</small></div>
+   </div>
+   {error&&<p role="alert" className="resource-monitor-error">{error}. Displaying the last available measurements.</p>}
+   <div className="resource-metric-grid">{cards.map(card=><article className={'resource-metric resource-metric-'+card.key} key={card.key}><small>{card.name}</small><div className="resource-metric-value"><strong>{metrics?metrics[card.key].toFixed(card.digits):'—'}</strong><span>{card.unit}</span></div><p>{card.description}</p></article>)}</div>
+   <div className="resource-monitor-section-title"><div><small>PERFORMANCE HISTORY</small><h2>Live resource trends</h2></div><span>Rolling 60-second window</span></div>
+   <div className="resource-history-grid">{(['cpu','ram','latency'] as const).map(metric=><MonitorTrend key={metric} metric={metric} history={history}/>)}</div>
+   <p className="resource-metric-note">Metrics are live measurements, not simulated benchmarks. Compare baseline and load during API04 testing; increased CPU usage alone does not prove service unavailability.</p>
+  </div>
+ </section>;
 }
 function App(){
  const [cartLoading,setCartLoading]=useState(tabAuth.account?.role==='customer'),[catalogProducts,setCatalogProducts]=useState<Product[]>([]),[catalogMore,setCatalogMore]=useState(false),[catalogTotal,setCatalogTotal]=useState(0),[searchMore,setSearchMore]=useState(false),[searchTotal,setSearchTotal]=useState(0),[loadingMore,setLoadingMore]=useState(false),[searchQuery,setSearchQuery]=useState(''),[searchTerm,setSearchTerm]=useState(''),[searchResults,setSearchResults]=useState<Product[]>([]),[searching,setSearching]=useState(false),[accountMenu,setAccountMenu]=useState(false),[editingProduct,setEditingProduct]=useState<Product|null>(null),[editName,setEditName]=useState(''),[editDescription,setEditDescription]=useState(''),[editPrice,setEditPrice]=useState(''),[savingProduct,setSavingProduct]=useState(false),[imageFailed,setImageFailed]=useState<number[]>([]),[paymentMethods,setPaymentMethods]=useState<PaymentMethod[]>([]),[selectedPayment,setSelectedPayment]=useState<number|null>(null),[orderPayments,setOrderPayments]=useState<Record<number,PaymentReceipt|null>>({}),[guestCart,setGuestCart]=useState<GuestLine[]>(readGuest),[selectedQuantity,setSelectedQuantity]=useState(1),[productDetail,setProductDetail]=useState<number|null>(null),[checkout,setCheckout]=useState(false),[placingOrder,setPlacingOrder]=useState(false),[confirmedOrder,setConfirmedOrder]=useState<{id:number;total:string;items:Array<{product_id:number;name:string;quantity:number;price:string;subtotal:string}>;payment:PaymentReceipt}|null>(null),[loginReturn,setLoginReturn]=useState(false),[stockEdit,setStockEdit]=useState<number|null>(null),[stockValue,setStockValue]=useState(''),[imageEdit,setImageEdit]=useState<number|null>(null),[imageUrl,setImageUrl]=useState(''),[entered,setEntered]=useState(false),[cart,setCart]=useState<Cart|null>(null),[integration,setIntegration]=useState<Integration|null>(null),[supplierStatus,setSupplierStatus]=useState<'connecting'|'connected'|'unavailable'>('connecting'),[orderDetail,setOrderDetail]=useState<OrderDetail|null>(null),[orderApiError,setOrderApiError]=useState<Record<string,unknown>|null>(null),[orderDetailLoading,setOrderDetailLoading]=useState(false),[orderLookup,setOrderLookup]=useState(''),[syncReport,setSyncReport]=useState<SyncItem[]>([]),[pending,setPending]=useState<SyncItem[]>([]),[importPreview,setImportPreview]=useState(''),[importView,setImportView]=useState<{kind:'html'|'image'|'error';value:string}|null>(null),[purchasedIds,setPurchasedIds]=useState<number[]>([]),[products,setProducts]=useState<Product[]>([]),[email,setEmail]=useState('alice@tech-store.com'),[password,setPassword]=useState(''),[token,setToken]=useState(tabAuth.token),[account,setAccount]=useState<Account|null>(tabAuth.account),[orders,setOrders]=useState<Order[]>([]),[view,setView]=useState<'products'|'login'|'account'|'orders'|'admin'|'integrations'|'cart'|'payments'|'edit-product'|'search'|'confirmation'|'admin-login'|'monitor'>(location.pathname==='/cart'?'cart':'products'),[error,setError]=useState(''),[adminSearch,setAdminSearch]=useState(''),[adminResults,setAdminResults]=useState<Product[]>([]),[adminMore,setAdminMore]=useState(false),[adminOffset,setAdminOffset]=useState(0),[adminSearching,setAdminSearching]=useState(false);
