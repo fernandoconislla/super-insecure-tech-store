@@ -69,6 +69,8 @@ const tabAuth=readTabAuth();
 function readGuest():GuestLine[]{try{const data=JSON.parse(localStorage.getItem(guestKey)??'[]');return Array.isArray(data)?data.filter(x=>Number.isSafeInteger(x.product_id)&&Number.isSafeInteger(x.quantity)&&x.quantity>=1&&x.quantity<=100):[]}catch{return []}}
 type MonitorMetric='cpu'|'ram'|'latency';
 type MonitorSample={cpu:number;ram:number;latency:number};
+const monitorRefreshIntervalMs=20_000;
+const monitorHistorySamples=31;
 const monitorCards:{key:MonitorMetric;title:string;unit:string;detail:string;decimals:number}[]=[
  {key:'cpu',title:'CPU usage',unit:'%',detail:'API process · per core',decimals:1},
  {key:'ram',title:'Memory usage',unit:'MB',detail:'Resident memory (RSS)',decimals:0},
@@ -81,7 +83,7 @@ function MonitorGraph({metric,history,large=false}:{metric:MonitorMetric;history
  const topValue=Math.max(metric==='cpu'?100:metric==='ram'?64:50,...data.map(v=>v*1.15));
  const ceiling=metric==='cpu'?Math.max(100,Math.ceil(topValue/20)*20):Math.max(1,Math.ceil(topValue/10)*10);
  const point=(v:number,i:number)=>{
-  const x=left+(i/29)*plotW;
+  const x=left+((monitorHistorySamples-data.length+i)/(monitorHistorySamples-1))*plotW;
   const y=top+plotH-Math.min(v/ceiling,1)*plotH;
   return [x,y] as const;
  };
@@ -89,12 +91,12 @@ function MonitorGraph({metric,history,large=false}:{metric:MonitorMetric;history
  const line=coords.map(([x,y],i)=>(i===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
  const area=coords.length>1?line+' L'+coords[coords.length-1][0].toFixed(1)+' '+(top+plotH)+' L'+coords[0][0].toFixed(1)+' '+(top+plotH)+' Z':'';
  const last=coords[coords.length-1];
- return <div className="resource-chart-wrap"><svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={metric+' recent measurements, last 60 seconds'}>
+ return <div className="resource-chart-wrap"><svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={metric+' recent measurements, up to 10 minutes'}>
    {[0,.25,.5,.75,1].map((fraction,i)=><g key={i}><line x1={left} x2={width-right} y1={top+plotH*fraction} y2={top+plotH*fraction} className="resource-chart-gridline"/><text x={left-10} y={top+plotH*fraction+4} textAnchor="end" className="resource-chart-axis">{Math.round(ceiling*(1-fraction))}</text></g>)}
    {area&&<path d={area} className="resource-chart-area"/>}
    {line&&<path d={line} className="resource-chart-line"/>}
    {last&&<circle cx={last[0]} cy={last[1]} r="4" className="resource-chart-dot"/>}
-   <text x={left} y={height-8} className="resource-chart-axis">60s ago</text><text x={width-right} y={height-8} textAnchor="end" className="resource-chart-axis">Now</text>
+   <text x={left} y={height-8} className="resource-chart-axis">10m ago</text><text x={width-right} y={height-8} textAnchor="end" className="resource-chart-axis">Now</text>
  </svg></div>;
 }
 function ResourceMonitor({token}:{token:string}){
@@ -111,11 +113,11 @@ function ResourceMonitor({token}:{token:string}){
     const data=await r.json();
     const next={cpu:Number(data.cpu),ram:Number(data.ram),latency:Number(data.latency)};
     if(!Object.values(next).every(Number.isFinite))throw Error('Invalid resource metrics');
-    if(active){setMetrics(next);setHistory(items=>[...items,next].slice(-30));setLastUpdated(new Date());setError('')}
+    if(active){setMetrics(next);setHistory(items=>[...items,next].slice(-monitorHistorySamples));setLastUpdated(new Date());setError('')}
    }catch(e){if(active)setError(e instanceof Error?e.message:'Monitor unavailable')}
   }
   void load();
-  const interval=setInterval(()=>void load(),2000);
+  const interval=setInterval(()=>void load(),monitorRefreshIntervalMs);
   return()=>{active=false;clearInterval(interval)}
  },[token]);
  const live=metrics!==null&&!error;
@@ -128,7 +130,7 @@ function ResourceMonitor({token}:{token:string}){
       <strong>{metrics?metrics[card.key].toFixed(card.decimals):'—'} <span>{card.unit}</span></strong>
       <p>{card.detail}</p>
    </article>)}</div>
-   <div className="resource-section-heading"><div><h2>Performance trends</h2><p>Rolling 60-second history · 2-second sampling</p></div><span className="resource-last-updated">{lastUpdated?'Last sample '+lastUpdated.toLocaleTimeString():'Awaiting first sample'}</span></div>
+   <div className="resource-section-heading"><div><h2>Performance trends</h2><p>Up to 10-minute history · 20-second sampling</p></div><span className="resource-last-updated">{lastUpdated?'Last sample '+lastUpdated.toLocaleTimeString():'Awaiting first sample'}</span></div>
    <div className="resource-history-grid">{monitorCards.map((card,i)=><article className={i===0?'resource-history resource-history-primary':'resource-history'} key={card.key}>
       <div className="resource-chart-heading"><div><h3>{card.title}</h3><small>{card.detail}</small></div><b>{metrics?metrics[card.key].toFixed(card.decimals):'—'} <span>{card.unit}</span></b></div>
       <MonitorGraph metric={card.key} history={history} large={i===0}/>
