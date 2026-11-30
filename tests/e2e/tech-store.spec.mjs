@@ -185,6 +185,9 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(page.locator('.resource-chart-wrap svg')).toHaveCount(3);
     await expect(page.locator('.resource-history-primary')).toHaveCount(1);
     await expect(page.getByRole('heading',{name:'Performance trends'})).toBeVisible();
+    await expect(page.locator('.resource-section-heading')).toContainText('20-second sampling');
+    await expect(page.locator('.resource-section-heading')).toContainText('10-minute history');
+    await expect(page.locator('.resource-chart-wrap svg').first()).toHaveAttribute('aria-label','cpu recent measurements, up to 10 minutes');
     await expect(page.locator('.resource-monitor-panel .monitor-live')).toContainText('Live');
     await expect(page.locator('.resource-metric').first()).toContainText('CPU usage');
     await page.getByRole('button',{name:'Integrations'}).click();
