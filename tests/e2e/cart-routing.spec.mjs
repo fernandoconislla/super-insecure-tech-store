@@ -8,7 +8,14 @@ test('authenticated cart keeps its canonical URL after opening, adding an item a
  await page.evaluate(({account,token})=>{
   sessionStorage.setItem('tech-store-tab-auth-v1',JSON.stringify({account,token}));
  },{account:session.user,token:session.access_token});
+ await page.goto('/cart');
+ await expect(page).toHaveURL(/\/cart$/);
+ await expect(page.getByRole('heading',{name:'Your shopping cart'})).toBeVisible();
  await page.reload();
+ await expect(page).toHaveURL(/\/cart$/);
+ await expect(page.getByRole('heading',{name:'Your shopping cart'})).toBeVisible();
+ await page.getByRole('button',{name:'Shop',exact:true}).click();
+ await expect(page).toHaveURL(/\/shop$/);
  await page.getByRole('button',{name:/^Cart \(/}).click();
  await expect(page).toHaveURL(/\/cart$/);
  await expect(page.getByRole('heading',{name:'Your shopping cart'})).toBeVisible();
