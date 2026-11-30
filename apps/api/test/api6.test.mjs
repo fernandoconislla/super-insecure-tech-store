@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {addToCart,checkoutCart,getCart} from '../src/cart.ts';
+import {ensureDemoPayments} from '../src/payments.ts';
 
 function fixture(){
  const db=new DatabaseSync(':memory:');
  db.exec('PRAGMA foreign_keys=ON');
  db.exec(readFileSync('database/schema.sql','utf8'));
  db.exec(readFileSync('database/seed.sql','utf8'));
+ ensureDemoPayments(db);
  // Alice's seeded USB-C Hub is unrelated to the limited-product challenge.
  db.prepare('DELETE FROM cart_items WHERE cart_id=(SELECT id FROM carts WHERE customer_id=?)').run(101);
  return db;
