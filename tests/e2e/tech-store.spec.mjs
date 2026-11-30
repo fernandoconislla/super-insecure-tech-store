@@ -181,10 +181,34 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await page.getByLabel('Password').fill(admin.password);
     await page.locator('main form button[type="submit"]').click();
     await expect(page.getByRole('heading',{name:/^Resource Monitor/})).toBeVisible();
+    await expect(page.locator('.resource-metric')).toHaveCount(3);
     await expect(page.locator('.resource-history svg')).toHaveCount(3);
+    await expect(page.locator('.resource-monitor-panel .resource-monitor-surface')).toBeVisible();
+    await expect(page.locator('.resource-monitor-panel .monitor-live')).toContainText('Live');
+    await expect(page.locator('.resource-metric-cpu .resource-metric-value strong')).not.toHaveText('—');
+    await expect(page.locator('.resource-history-cpu .resource-chart-line')).toBeVisible({timeout:15000});
+    const monitorTheme=await page.evaluate(()=>({
+      background:getComputedStyle(document.querySelector('.resource-monitor-panel')).backgroundColor,
+      green:getComputedStyle(document.querySelector('.resource-metric-value strong')).color
+    }));
+    expect(monitorTheme.background).toBe('rgb(13, 37, 56)');
+    expect(monitorTheme.green).toBe('rgb(139, 237, 176)');
     await page.getByRole('button',{name:'Integrations'}).click();
     await expect(page.getByRole('heading',{name:'Supplier Integration'})).toBeVisible();
     await expect(page.locator('.integration-status')).toContainText('Connected');
+  });
+
+  test('admin Resource Monitor remains readable at narrow viewport',async({page})=>{
+    await page.setViewportSize({width:375,height:812});
+    await page.goto('/monitor');
+    await page.getByLabel('Email').fill(admin.email);
+    await page.getByLabel('Password').fill(admin.password);
+    await page.locator('main form button[type="submit"]').click();
+    await expect(page.getByRole('heading',{name:'Resource Monitor'})).toBeVisible();
+    await expect(page.locator('.resource-metric')).toHaveCount(3);
+    await expect(page.locator('.resource-history svg')).toHaveCount(3);
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
+    expect(overflow).toBe(false);
   });
 
   test('API10 stored HTML triggers browser JavaScript only in vulnerable storefront',async({page,request})=>{
