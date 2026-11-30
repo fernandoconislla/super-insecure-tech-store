@@ -161,15 +161,16 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test('ten challenge objectives and progressive solutions are reachable',async({page})=>{
+  test('ten challenge objectives and walkthroughs are reachable without hints or prerequisites',async({page})=>{
     for(let n=1;n<=10;n++){
       const id='api'+String(n).padStart(2,'0');
       await page.goto('/challenges?api='+id);
       await expect(page.locator('.challenge-detail-top')).toContainText('Challenge '+n+' of 10');
       await expect(page.getByRole('heading',{name:'Objetivo del desafío'})).toBeVisible();
-      await page.getByRole('button',{name:'Reveal next hint'}).click();
-      await expect(page.locator('.challenge-hint')).toHaveCount(1);
+      await expect(page.getByRole('heading',{name:'Need a hint?'})).toHaveCount(0);
+      await expect(page.getByRole('button',{name:'Reveal next hint'})).toHaveCount(0);
       await page.getByRole('button',{name:'Reveal solution'}).click();
+      await expect(page.getByRole('heading',{name:'Prerequisites'})).toHaveCount(0);
       await expect(page.getByRole('heading',{name:'Verification after fix'})).toBeVisible();
     }
   });
