@@ -181,7 +181,12 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await page.getByLabel('Password').fill(admin.password);
     await page.locator('main form button[type="submit"]').click();
     await expect(page.getByRole('heading',{name:/^Resource Monitor/})).toBeVisible();
-    await expect(page.locator('.resource-history svg')).toHaveCount(3);
+    await expect(page.locator('.resource-metric')).toHaveCount(3);
+    await expect(page.locator('.resource-chart-wrap svg')).toHaveCount(3);
+    await expect(page.locator('.resource-history-primary')).toHaveCount(1);
+    await expect(page.getByRole('heading',{name:'Performance trends'})).toBeVisible();
+    await expect(page.locator('.resource-monitor-panel .monitor-live')).toContainText('Live');
+    await expect(page.locator('.resource-metric').first()).toContainText('CPU usage');
     await page.getByRole('button',{name:'Integrations'}).click();
     await expect(page.getByRole('heading',{name:'Supplier Integration'})).toBeVisible();
     await expect(page.locator('.integration-status')).toContainText('Connected');
