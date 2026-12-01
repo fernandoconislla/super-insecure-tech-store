@@ -1,102 +1,72 @@
 # Super Insecure Tech Store
 
-**OWASP API Security Top 10:2023 — Intentionally Vulnerable E-Commerce Application**
+<img width="150" alt="Super Insecure Tech Store logo" src="apps/storefront/public/icons/super-insecure-tech-store-isotipo-principal-roto.svg" />
 
-[![Validate Super Insecure Tech Store](https://github.com/fernandoconislla/super-insecure-tech-store/actions/workflows/validate.yml/badge.svg)](https://github.com/fernandoconislla/super-insecure-tech-store/actions/workflows/validate.yml)
+**Super Insecure Tech Store** is an intentionally vulnerable e-commerce application designed to practice the identification, exploitation, and analysis of API security vulnerabilities aligned with **OWASP API Security Top 10:2023**.
 
-Super Insecure Tech Store is a realistic, fictional online store built for hands-on **API security testing**. Explore customer accounts, shopping carts, orders, administrator functions, and a separate supplier portal while investigating **all ten categories of the OWASP API Security Top 10:2023**.
+The lab simulates an online store with customer authentication, products, shopping carts, checkout, orders, payment methods, administrative functions, and a separate supplier portal called **Meridian Supply**. It includes guided challenges, a Swagger API reference, an internal service for SSRF training, and a Resource Monitor.
 
-> [!WARNING]
-> **Intentionally vulnerable software.** Deploy **only in an isolated, authorized training environment**. The default Docker Compose configuration publishes ports **8090, 8091, and 8092 on all host interfaces**. Do not expose them to the Internet or use real identities, passwords, payment cards, or business data. Some vulnerabilities deliberately bypass access controls or execute stored HTML.
+> **Warning:** This application contains intentional security vulnerabilities. Run it **only in isolated, authorized, local or lab environments**. Do not expose it to the Internet or use real customer information, credentials, or payment details. By default, Docker publishes ports **8090, 8091, and 8092** on all host interfaces.
 
-## Contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [OWASP API Security Top 10:2023](#owasp-api-security-top-102023)
-- [Requirements](#requirements)
-- [Quick start](#quick-start)
-- [Access the lab](#access-the-lab)
-- [Demo credentials](#demo-credentials)
-- [Lab management](#lab-management)
-- [Documentation and testing](#documentation-and-testing)
-- [Security notice](#security-notice)
-- [License](#license)
-
-## Overview
-
-The application models an e-commerce workflow with **Super Insecure Tech Store** (customers, cart, checkout, order history, administration) and **Meridian Supply** (an independently managed fictional supplier). It includes a local internal HTTP target for SSRF training, REST API documentation, and a Resource Monitor.
-
-The deployment uses **one Docker Compose service/container** running multiple processes (Node.js API, React storefront via Nginx, supplier portal, internal target, and monitoring). It persists store and supplier state in separate named Docker volumes. The canonical store volume is **`tech_store_data`**. The checkout uses simulated payments only.
-
-**Learning path:** open the lab overview → choose one of ten guided challenges → investigate requests with browser DevTools, Burp Suite, Postman, or cURL → compare behavior with the walkthrough → restore the starting data when needed.
-
-## Features
-
-- **Storefront:** catalog, product detail pages, product search and pagination, guest and authenticated carts, checkout, order history, and demo payment methods.
-- **Accounts:** Alice, Bob, and Shop Admin with distinct permissions and seeded data.
-- **Administration:** catalog editing, supplier synchronization, and a live CPU/RAM/latency Resource Monitor.
-- **Supplier portal:** separate Meridian Supply interface with its own demo login and product feed.
-- **Security challenges:** ten objectives with technical walkthroughs, expected results, root causes, remediation, and verification-after-fix criteria.
-- **Repeatable lab:** Reset Lab Data, seeded database, synthetic catalog for API04, and automated HTTP/browser regression tests.
-
-## OWASP API Security Top 10:2023
-
-| Category | Intentional training scenario |
-| --- | --- |
-| [API01: Broken Object Level Authorization](http://127.0.0.1:8090/challenges?api=api01) | Alice requests an order belonging to Bob by changing its ID. |
-| [API02: Broken Authentication](http://127.0.0.1:8090/challenges?api=api02) | The storefront order-history API accepts a tampered JWT subject. |
-| [API03: Broken Object Property Level Authorization](http://127.0.0.1:8090/challenges?api=api03) | A client-controlled checkout item price changes the recorded total. |
-| [API04: Unrestricted Resource Consumption](http://127.0.0.1:8090/challenges?api=api04) | Expensive product searches and large responses affect resource usage. |
-| [API05: Broken Function Level Authorization](http://127.0.0.1:8090/challenges?api=api05) | A customer calls a product-management function intended for administrators. |
-| [API06: Unrestricted Access to Sensitive Business Flows](http://127.0.0.1:8090/challenges?api=api06) | Repeated purchases bypass a per-customer limited-edition purchase rule. |
-| [API07: Server Side Request Forgery](http://127.0.0.1:8090/challenges?api=api07) | The image importer can read the internal HTML portal and retrieve a fictional employee directory as JSON through SSRF. |
-| [API08: Security Misconfiguration](http://127.0.0.1:8090/challenges?api=api08) | An invalid order identifier exposes verbose internal error details. |
-| [API09: Improper Inventory Management](http://127.0.0.1:8090/challenges?api=api09) | An undocumented experimental API version returns every order without authentication, including customer names and emails, purchased items and available masked payment metadata. |
-| [API10: Unsafe Consumption of APIs](http://127.0.0.1:8090/challenges?api=api10) | A supplier-controlled product description executes JavaScript in the storefront after synchronization. |
-
-API10 focuses on **one Stored XSS scenario** caused by unsafe consumption of supplier data. Other supplier information, including prices, remains subject to business validation. The links above point to a **locally running instance**; replace `127.0.0.1` with the lab host's reachable IP if accessing from another VM.
+---
 
 ## Requirements
 
-For the **Docker installation**, you need:
+**Kali Linux** is recommended as the testing workstation. The lab also runs on other Linux distributions and on Windows with Docker Desktop.
 
-- **Git** to clone the repository.
-- **Docker Engine** and the **Docker Compose v2 plugin** (`docker compose`, not the legacy `docker-compose` command); on Windows, use Docker Desktop with a working Linux-container/WSL2 backend.
-- An isolated lab machine or VM with available ports **8090–8092**.
-- Enough free resources to build the Node.js image and run a container configured with a **768 MiB memory limit and 2 CPUs**. These Compose limits are **not** measured host minimum requirements; Docker image builds require additional disk space and memory.
+Install or enable:
 
-The Docker route does **not** require installing Node.js or npm on your host. To run repository tests outside the container, use **Node.js 22.13+** and npm.
+- **Git**
+- **Docker Engine** (or Docker Desktop on Windows)
+- **Docker Compose v2** (the `docker compose` command)
+- An isolated lab environment with ports **8090–8092** available
 
-Supported deployment paths are Docker on **Linux/Kali Linux** or **Windows with Docker Desktop**. Platform-specific Docker installation steps depend on your OS and are provided by the Docker project: [Docker Engine](https://docs.docker.com/engine/install/), [Docker Compose plugin](https://docs.docker.com/compose/install/), and [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/).
+For Linux, follow the official [Docker Engine](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/) installation instructions. For Windows, install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with Linux containers enabled.
 
-Verify the prerequisites:
+Verify the installation:
 
-```sh
+```bash
 git --version
 docker --version
 docker compose version
 docker info
 ```
 
-If `docker info` fails, ensure the Docker daemon or Docker Desktop is running. On Linux, use `sudo docker ...` if your account does not have Docker socket access.
+Docker must be running before starting the application. On Kali Linux, use `sudo` with Docker commands if your user does not have Docker socket access.
 
-## Quick start
+**No local Node.js installation is required to run the Docker lab.** The application runs in **one Docker Compose container** that hosts the storefront, API, supplier portal, internal training service, and monitor.
 
-### Linux / Kali Linux
+---
+
+## Installation and Deployment
+
+### 1. Download the project
 
 ```bash
 git clone https://github.com/fernandoconislla/super-insecure-tech-store.git
 cd super-insecure-tech-store
-docker compose up -d --build --wait
-docker compose ps
 ```
 
-In environments where Docker requires elevated permissions, prefix Docker commands with `sudo`.
+### 2. Build the lab
 
-### Windows (PowerShell)
+On Linux or Kali Linux:
 
-Install Git and Docker Desktop first; ensure Docker Desktop is running in **Linux containers** mode.
+```bash
+sudo docker compose build
+```
+
+This builds the application image. For a completely fresh image rebuild, use `sudo docker compose build --no-cache`.
+
+### 3. Start the application
+
+```bash
+sudo docker compose up -d --wait
+sudo docker compose ps
+```
+
+A successful startup shows one healthy Compose service named `tech-store`.
+
+On Windows, run the equivalent commands from PowerShell **without `sudo`**:
 
 ```powershell
 git clone https://github.com/fernandoconislla/super-insecure-tech-store.git
@@ -105,156 +75,230 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-### Confirm the installation
+### 4. Update an existing installation
 
-A healthy deployment should show **one Compose service**, `tech-store`, with a running/healthy container. Open:
-
-- **Lab overview:** http://127.0.0.1:8090/
-- **Storefront:** http://127.0.0.1:8090/shop
-- **Supplier login:** http://127.0.0.1:8091/supplier/login
-- **API health check:** http://127.0.0.1:8090/api/health
-
-If the container is not healthy, inspect:
-
-```sh
-docker compose ps
-docker compose logs --tail=100 tech-store
-```
-
-### Access from another VM or computer
-
-`127.0.0.1` means **the machine running the browser**. If Docker runs on a different Kali/Windows host, use that host's **isolated lab-network IP**, for example `http://<LAB_HOST_IP>:8090/`. The two systems must be able to communicate through their VM/network settings; allow inbound **TCP 8090 and 8091 only from trusted lab clients**. Port 8092 is the directly accessible legacy monitor and should generally be blocked from remote clients.
-
-For a **same-host-only** deployment, override the default all-interface binding:
-
-Linux / Kali:
+From the project directory:
 
 ```bash
-TECH_STORE_BIND_ADDRESS=127.0.0.1 docker compose up -d --build --wait
+git pull origin main
+sudo docker compose up -d --build --wait
 ```
 
-Windows PowerShell:
+This preserves the existing named data volumes. If an older installation uses a different Compose project name, stop that old project before starting the renamed stack to avoid port conflicts. Do **not** delete its volumes if you need to preserve practice data.
+
+---
+
+## How to Access the Lab
+
+From the machine running Docker:
+
+| Component | Address |
+| --- | --- |
+| Lab overview | http://127.0.0.1:8090/ |
+| Online store | http://127.0.0.1:8090/shop |
+| Security Challenges | http://127.0.0.1:8090/challenges |
+| Shop Admin | http://127.0.0.1:8090/products/manage |
+| Swagger API documentation | http://127.0.0.1:8090/api/docs |
+| Resource Monitor | http://127.0.0.1:8090/monitor |
+| Meridian Supply | http://127.0.0.1:8091/supplier/login |
+
+Port **8092** also exposes a legacy monitoring service and must remain restricted to the isolated lab network.
+
+If accessing the lab from another VM or computer, use the **IP address of the machine running Docker**, not `127.0.0.1`.
+
+Find the host IP on Linux:
+
+```bash
+ip -4 addr
+```
+
+For example, if the host IP is `10.10.10.10`, open:
+
+```text
+http://10.10.10.10:8090
+http://10.10.10.10:8091/supplier/login
+```
+
+These addresses refer to your own lab; this repository does not provide a public hosted instance.
+
+---
+
+## Initial Credentials
+
+All accounts and transactions use **fictional demonstration data**.
+
+| Application | Username / email | Password |
+| --- | --- | --- |
+| Store — Alice | `alice@tech-store.com` | `AliceDemo!2026` |
+| Store — Bob | `bob@tech-store.com` | `BobDemo!2026` |
+| Store — Shop Admin | `admin@tech-store.com` | `AdminDemo!2026` |
+| Meridian Supply — Admin | `admin` | `admin` |
+
+The supplier portal uses a separate login from the online store. Never reuse these credentials outside the lab.
+
+---
+
+# OWASP API Security Top 10:2023 Scenarios
+
+Each challenge provides a business scenario and an investigative question. Work through the application with browser Developer Tools, Burp Suite, Postman, or cURL. Detailed technical walkthroughs are available inside **[Security Challenges](http://127.0.0.1:8090/challenges)**.
+
+## API01:2023 — Broken Object Level Authorization
+
+### Lab 1 — Access to another customer's order
+
+The store allows customers to view the details of their own purchases.
+
+Would it be possible to access an order belonging to another customer?
+
+---
+
+## API02:2023 — Broken Authentication
+
+### Lab 2 — Customer impersonation through a JWT
+
+The application uses JSON Web Tokens (JWTs) to identify authenticated customers when they access order history.
+
+Would it be possible to impersonate another customer by manipulating a JWT?
+
+---
+
+## API03:2023 — Broken Object Property Level Authorization
+
+### Lab 3 — Product price manipulation during checkout
+
+Customers can add products to their shopping cart and complete purchases at the prices set by the store.
+
+Would it be possible to change the price of a product during checkout?
+
+---
+
+## API04:2023 — Unrestricted Resource Consumption
+
+### Lab 4 — Excessive resource consumption through product search
+
+The application provides a searchable product catalog with pagination.
+
+Would it be possible to make the API consume excessive resources through product searches?
+
+---
+
+## API05:2023 — Broken Function Level Authorization
+
+### Lab 5 — Unauthorized product inventory modification
+
+Only store administrators are supposed to manage product inventory.
+
+Would it be possible for a regular customer to change a product's stock?
+
+---
+
+## API06:2023 — Unrestricted Access to Sensitive Business Flows
+
+### Lab 6 — Bypassing a limited-edition purchase restriction
+
+The store offers a limited-edition product that customers may purchase only once.
+
+Would it be possible to buy more units than the permitted limit?
+
+---
+
+## API07:2023 — Server Side Request Forgery
+
+### Lab 7 — Access to internal services through image import
+
+The administrative interface allows product images to be imported from external URLs.
+
+Would it be possible to use this feature to access an internal service that is not publicly available?
+
+---
+
+## API08:2023 — Security Misconfiguration
+
+### Lab 8 — Internal information disclosure through error handling
+
+Customers can retrieve purchase details using order identifiers.
+
+Would it be possible to trigger an error that exposes internal application information?
+
+---
+
+## API09:2023 — Improper Inventory Management
+
+### Lab 9 — Discovery of an undocumented API version
+
+The store provides a documented API for customers to consult their orders.
+
+Would it be possible to discover an undocumented API endpoint that exposes customer orders without authentication?
+
+---
+
+## API10:2023 — Unsafe Consumption of APIs
+
+### Lab 10 — Malicious content imported from a supplier
+
+The online store receives product updates from its external supplier, Meridian Supply.
+
+Would it be possible to execute malicious JavaScript in the store through supplier-controlled content?
+
+---
+
+## Resetting and Managing the Lab
+
+The lab is **stateful**: purchases, stock changes, modified product descriptions, and supplier revisions persist between sessions.
+
+To return to the initial fictional dataset, open the [lab overview](http://127.0.0.1:8090/) and select **Reset Lab Data**. Confirm the reset in the dialog. This action overwrites your previous practice data, including supplier changes.
+
+Useful Docker commands on Linux:
+
+```bash
+# View running services
+sudo docker compose ps
+
+# Inspect application logs
+sudo docker compose logs --tail=100 tech-store
+
+# Stop and preserve data
+sudo docker compose down
+
+# Start again
+sudo docker compose up -d --wait
+
+# WARNING: delete the lab's persisted data volumes
+sudo docker compose down --volumes
+```
+
+**Do not use `down --volumes` if you want to keep your orders or supplier changes.** The store's named Docker volume is `tech_store_data`. A regular `docker compose down` or rebuild does not delete that volume.
+
+### Network isolation
+
+The default configuration binds ports 8090–8092 to all network interfaces for isolated multi-VM practice. To restrict access to the **same host only**, start the stack on Linux using:
+
+```bash
+sudo env TECH_STORE_BIND_ADDRESS=127.0.0.1 docker compose up -d --build --wait
+```
+
+On Windows PowerShell:
 
 ```powershell
 $env:TECH_STORE_BIND_ADDRESS = "127.0.0.1"
 docker compose up -d --build --wait
 ```
 
-This localhost option prevents direct access from another physical host or VM via the host's network IP. The default `0.0.0.0` binding is provided for isolated multi-VM labs, **not public exposure**.
+A loopback-only deployment cannot be accessed directly from another VM through the host's network IP.
 
-## Access the lab
+---
 
-| Component | Local address | Notes |
-| --- | --- | --- |
-| Lab overview | http://127.0.0.1:8090/ | Access instructions, accounts, challenges and reset |
-| Super Insecure Tech Store | http://127.0.0.1:8090/shop | Customer storefront |
-| Security Challenges | http://127.0.0.1:8090/challenges | Ten guided OWASP scenarios |
-| Shop Admin | http://127.0.0.1:8090/products/manage | Admin login required |
-| Resource Monitor | http://127.0.0.1:8090/monitor | Integrated admin-authenticated monitoring |
-| Swagger UI | http://127.0.0.1:8090/api/docs | API reference |
-| Meridian Supply | http://127.0.0.1:8091/supplier/login | Separate supplier login |
-| Legacy monitor | http://127.0.0.1:8092/ | Directly accessible; restrict network access |
+## Documentation and Testing
 
-These are local instance URLs. No hosted public installation is provided by this repository.
-
-## Demo credentials
-
-All accounts and products are **fictional**. The supplier account is independent of the store accounts.
-
-| Service | Role | Username / email | Password |
-| --- | --- | --- | --- |
-| Super Insecure Tech Store | Alice (customer) | `alice@tech-store.com` | `AliceDemo!2026` |
-| Super Insecure Tech Store | Bob (customer) | `bob@tech-store.com` | `BobDemo!2026` |
-| Super Insecure Tech Store | Shop Admin | `admin@tech-store.com` | `AdminDemo!2026` |
-| Meridian Supply | Supplier administrator | `admin` | `admin` |
-
-Do not reuse these credentials anywhere else.
-
-## Lab management
-
-Run these commands from the **`super-insecure-tech-store` repository directory**:
-
-| Task | Command | Data impact |
-| --- | --- | --- |
-| Show status | `docker compose ps` | None |
-| View logs | `docker compose logs -f tech-store` | None |
-| Stop the stack | `docker compose stop` | Preserves data |
-| Start an existing stack | `docker compose start` | Preserves data |
-| Restart the stack | `docker compose restart` | Preserves data |
-| Rebuild after code changes | `docker compose up -d --build --wait` | Preserves named volumes |
-| Stop/remove containers | `docker compose down` | Preserves named volumes |
-| **Delete lab data and rebuild** | `docker compose down --volumes` then `docker compose up -d --build --wait` | **Deletes this project's persisted lab data** |
-
-To update an installation using the **`tech_store_data`** volume:
-
-```bash
-git pull origin main
-docker compose up -d --build --wait
-```
-
-### Migrating an installation with an old Compose project name
-
-The `compose.yaml` file explicitly declares `name: super-insecure-tech-store`, so the project name no longer depends on its checkout folder. A previous installation might still be running with a legacy directory-derived Compose name. Check the previous name with `docker compose ls --all` or the existing container label `com.docker.compose.project`.
-
-**Before starting the renamed stack**, pull the new configuration and stop the previous project to release ports 8090–8092. Replace `old-project` below with its exact prior Compose project name:
-
-```bash
-git pull origin main
-docker compose -p old-project down --remove-orphans
-```
-
-The store database persists in the explicitly named Docker volume `tech_store_data`, which survives `down` when `--volumes` is omitted. The supplier volume, however, is scoped to the Compose project name, and its name changes along with the project. **If you need to keep supplier edits**, copy its data before starting the new stack (replace `old-project` with the same earlier project name and verify that the old volume exists first):
-
-```bash
-docker volume inspect old-project_supplier_data
-docker volume create super-insecure-tech-store_supplier_data
-docker run --rm \
-  -v old-project_supplier_data:/source:ro \
-  -v super-insecure-tech-store_supplier_data:/destination \
-  alpine sh -c 'cp -a /source/. /destination/'
-```
-
-If the old supplier data is not needed, skip the copy and the new supplier service will initialize sample data:
-
-```bash
-docker compose up -d --build --wait
-docker compose ps
-```
-
-Do **not** use `docker compose down --volumes` when migrating. An external `COMPOSE_PROJECT_NAME` environment variable or a `-p` argument will override the project name declared in `compose.yaml`.
-
-For a **non-destructive-infrastructure, but destructive-to-lab-state** reset, go to the **lab overview** (`/`) and use **Reset Lab Data**. Confirm the reset in the two-button dialog; no additional credentials or typed phrase are required. Anyone able to access this intentionally vulnerable lab can trigger a reset, so keep the deployment on an isolated, trusted network. This resets fictional orders, carts, products, and supplier changes, **overwriting your practice progress**. Close or refresh existing browser tabs afterward. A failed reset across the store and supplier may still require verification or a full volume reset; do not assume cross-service atomicity.
-
-**Troubleshooting quick checks:**
-
-- **`docker: command not found` / Compose missing:** install Docker and Compose v2; check `docker compose version`.
-- **Cannot connect to Docker daemon:** start Docker Engine/Desktop; on Linux, inspect socket permissions.
-- **Port already allocated (8090/8091/8092):** identify and stop the conflicting process before starting Super Insecure Tech Store.
-- **Container exits or fails health check:** run `docker compose ps` and `docker compose logs --tail=100 tech-store`.
-- **Cannot access from another VM:** verify the host's IP, VM network mode, host firewall, and published bindings; do not replace the remote IP with `localhost`.
-- **Scenarios show unexpected orders/stock/prices:** the lab is stateful; use Reset Lab Data to return to the seeded state.
-- **After updating code, the interface looks outdated:** rebuild and reload the browser; check the active container with `docker compose ps`.
-
-## Documentation and testing
-
-Documentation available **inside a running lab**:
-
-- [Lab overview and operating instructions](http://127.0.0.1:8090/)
-- [Guided challenges, progressive hints and technical walkthroughs](http://127.0.0.1:8090/challenges)
+- [Security Challenges and technical walkthroughs](http://127.0.0.1:8090/challenges)
 - [Swagger API reference](http://127.0.0.1:8090/api/docs)
+- [Source code](apps/)
+- [Seed database](database/)
+- [Automated HTTP scenario tests](scripts/smoke.mjs)
+- [Browser tests](tests/e2e/tech-store.spec.mjs)
+- [GitHub Actions validation workflow](.github/workflows/validate.yml)
 
-Repository resources:
-
-- [API and storefront source](apps/)
-- [Supplier and internal services](services/)
-- [Seeded database](database/)
-- [HTTP scenario regression tests](scripts/smoke.mjs)
-- [Playwright Chromium browser tests](tests/e2e/tech-store.spec.mjs)
-- [CI workflow](.github/workflows/validate.yml)
-
-The automated pipeline builds the application, runs data/unit tests and HTTP OWASP scenario tests, checks Docker deployment, and runs **eight Chromium end-to-end test cases** covering the checkout journey, login/session handling, challenge navigation, administration, browser-based API10 XSS execution, reset, and a mobile-width overflow check. These checks are regression coverage, **not a guarantee of every OS, screen size, or failure mode**.
-
-**Developer-only local tests** (requires Node.js and npm):
+Developers running tests outside Docker need **Node.js 22.13+** and npm:
 
 ```bash
 npm install
@@ -263,23 +307,14 @@ npm run build -w @tech-store/storefront
 npm run test:data
 ```
 
-**Destructive tests — isolated disposable lab only:** `node scripts/smoke.mjs` changes fictional orders, stock, and supplier products. Playwright also resets the store/supplier before each test and modifies lab data; it intentionally refuses to run unless you explicitly enable reset.
+**Warning:** `node scripts/smoke.mjs` and the Playwright browser suite modify or reset test data. Run them only against a disposable, isolated installation. The automated GitHub Actions workflow uses its own disposable environment.
 
-```bash
-# Only on a disposable isolated installation after docker compose up:
-node scripts/smoke.mjs
-npx playwright install chromium
-TECH_STORE_E2E_ALLOW_RESET=YES npm run test:e2e
-```
+---
 
-On Windows PowerShell, set `$env:TECH_STORE_E2E_ALLOW_RESET = "YES"` before `npm run test:e2e`. **Do not run either suite against an installation whose practice data you want to keep.** The GitHub Actions workflow uses a disposable Compose environment and removes its volumes at the end.
+## Credits
 
-## Security notice
-
-This project intentionally includes broken authorization, token-validation bypasses on selected endpoints, SSRF, verbose error messages, an exposed legacy API, unsafe supplier data processing, and stored XSS. **Do not harden or remove these defects when following the training exercises:** they are the instructional objective. Other ordinary operational defects should be reported and fixed without changing scenario behavior.
-
-Keep the deployment **off the public Internet**, isolate it from corporate/home production networks, restrict ports **8090–8092**, and use only fictional data. No real payments are processed.
+**Super Insecure Tech Store** is an intentionally vulnerable educational application created by [Fernando Conislla](https://www.linkedin.com/in/fernando-conislla-murguia/).
 
 ## License
 
-**No `LICENSE` file is currently provided in this repository.** Do not assume that the source code has an open-source license or redistribution permission. The project owner must select and publish a license before describing the project as open source under specific license terms.
+No `LICENSE` file is currently published in this repository. Do not assume that the code is available under an open-source license until the project owner explicitly selects one.
