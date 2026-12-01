@@ -55,9 +55,11 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     const generated=await request.get(base+'/api/v1/products/2000');
     expect(generated.ok()).toBe(true);
     expect((await generated.json()).product.description).toMatch(/^Super Insecure Tech Store /);
-    const monitor=await request.get((process.env.TECH_STORE_MONITOR??'http://127.0.0.1:8092')+'/');
+    const token=await bearer(request);
+    const monitor=await request.get(base+'/api/v1/admin/monitor/metrics',{headers:{Authorization:'Bearer '+token}});
     expect(monitor.ok()).toBe(true);
-    expect(await monitor.text()).toContain('SUPER INSECURE TECH STORE / PERFORMANCE');
+    const metrics=await monitor.json();
+    expect(metrics).toEqual(expect.objectContaining({cpu:expect.any(Number),ram:expect.any(Number),latency:expect.any(Number)}));
     await page.goto('/');
     await expect(page.locator('h1')).toHaveText('Super Insecure Tech Store');
     await page.goto('/shop');
