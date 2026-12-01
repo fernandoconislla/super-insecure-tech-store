@@ -1151,3 +1151,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .welcome-guide .guide-portal-credentials .guide-access-button{margin-top:auto}
 .welcome-guide .guide-portal-credentials .guide-portal-secondary .guide-portal-accounts>p{font-size:12px;line-height:1.55;margin:13px 0 0;color:#728499}
 @media(max-width:480px){.welcome-guide .guide-portal-credentials .guide-fields{grid-template-columns:1fr}}
+
+/* Welcome hero: replace the former environment status card with the official logo. */
+.welcome-guide .welcome-hero-logo{
+  width:100%;
+  min-height:320px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.welcome-guide .welcome-hero-logo img{
+  display:block;
+  width:min(100%,420px);
+  height:auto;
+  max-height:420px;
+  object-fit:contain;
+}
+@media(max-width:900px){
+  .welcome-guide .welcome-hero-logo{min-height:250px}
+  .welcome-guide .welcome-hero-logo img{width:min(100%,320px)}
+}
+@media(max-width:650px){
+  .welcome-guide .welcome-hero-logo{display:flex;min-height:180px}
+  .welcome-guide .welcome-hero-logo img{width:min(65vw,230px)}
+}
