@@ -56,7 +56,9 @@ sudo docker compose up
 
 This starts the lab in the foreground and displays its logs in the terminal, as in Super Insecure Bank. Press `Ctrl+C` to stop the lab.
 
-If Tech Store was previously started in detached mode (`-d`), first run `sudo docker compose down` to stop that existing container. This preserves the lab data.
+**Tech Store now uses `restart: "no"`: the container will not start automatically after Kali Linux or Docker restarts.** Start the lab again with `sudo docker compose up` when you want to practice.
+
+**If you used an earlier version:** stop and remove its existing detached container with `sudo docker compose down` after updating the project, then start it with `sudo docker compose up`. This applies the new restart policy without deleting the lab's data volumes.
 
 ### 4. Stop or reset the lab
 
