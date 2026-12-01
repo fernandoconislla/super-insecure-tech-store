@@ -357,8 +357,9 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     const cards=[1002,1003,1006].map(id=>page.locator('.catalog-grid article.product').filter({has:page.locator('.media-'+id)}));
     for(const card of cards)await expect(card).toHaveCount(1);
     const limited=cards[2];
-    await expect(limited.locator('.product-badge')).toHaveText('LIMITED EDITION');
-    await expect(limited).not.toContainText('Maximum 1 per customer');
+    await expect(limited.locator('.product-badge-title')).toHaveText('LIMITED EDITION');
+    await expect(limited.locator('.product-badge-meta')).toHaveText('MAX. 1 PER CUSTOMER');
+    await expect(limited.locator('.body')).not.toContainText('Maximum 1 per customer');
     const positions=await Promise.all(cards.map(card=>card.evaluate(element=>({
       price:element.querySelector('.bottom b').getBoundingClientRect().top,
       button:element.querySelector('.add-cart').getBoundingClientRect().top
