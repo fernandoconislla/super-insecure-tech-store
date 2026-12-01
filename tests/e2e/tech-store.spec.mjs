@@ -351,6 +351,26 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(page).toHaveURL(/\/shop$/);
   });
 
+  test('limited-edition cards align their prices and purchase buttons with the catalog',async({page})=>{
+    await page.goto('/shop');
+    await expect(page.locator('.catalog-grid article.product')).toHaveCount(10);
+    const cards=[1002,1003,1006].map(id=>page.locator('.catalog-grid article.product').filter({has:page.locator('.media-'+id)}));
+    for(const card of cards)await expect(card).toHaveCount(1);
+    const limited=cards[2];
+    await expect(limited.locator('.product-badge')).toHaveText('LIMITED EDITION');
+    await expect(limited).not.toContainText('Maximum 1 per customer');
+    const positions=await Promise.all(cards.map(card=>card.evaluate(element=>({
+      price:element.querySelector('.bottom b').getBoundingClientRect().top,
+      button:element.querySelector('.add-cart').getBoundingClientRect().top
+    }))));
+    for(const pos of positions.slice(1)){
+      expect(Math.abs(pos.price-positions[0].price),'prices must align across the same row').toBeLessThanOrEqual(2);
+      expect(Math.abs(pos.button-positions[0].button),'purchase buttons must align across the same row').toBeLessThanOrEqual(2);
+    }
+    await limited.locator('.product-link').click();
+    await expect(page.locator('.detail-content')).toContainText('Maximum 1 per customer');
+  });
+
   test('mobile storefront and challenge pages avoid horizontal overflow',async({page})=>{
     await page.setViewportSize({width:390,height:844});
     for(const path of ['/shop','/challenges?api=api01']){
