@@ -2,6 +2,7 @@ name: super-insecure-tech-store
 
 services:
   tech-store:
+    image: super-insecure-tech-store:latest
     build:
       context: .
       dockerfile: docker/single/Dockerfile
