@@ -12,27 +12,25 @@ It simulates an online store with authentication, product search, shopping carts
 
 ## Requirements
 
-Using **Kali Linux** as the testing machine is recommended.
+Using **Kali Linux** as the working machine is recommended.
 
-Install:
+Requirements:
 
 - **Git**
 - **Docker Engine**
-- **Docker Compose v2** (the `docker compose` command)
+- **Docker Compose v2**
 
-The lab runs in **a single Docker container** and exposes ports **8090, 8091, and 8092**. No local Node.js installation is required.
-
-If needed, follow the official [Docker Engine](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/) installation instructions.
-
-Verify Docker is available:
+Install Docker and Docker Compose:
 
 ```bash
-docker --version
-docker compose version
+sudo apt update
+sudo apt install -y docker.io docker-compose
+sudo systemctl enable docker --now
 ```
 
----
+On current Kali Linux, the `docker-compose` package provides Compose v2, which this project runs using `docker compose`.
 
+---
 ## Installation and Deployment
 
 ### 1. Download the project
