@@ -1175,3 +1175,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .welcome-guide .welcome-hero-logo{display:flex;min-height:180px}
   .welcome-guide .welcome-hero-logo img{width:min(65vw,230px)}
 }
+
+/* Identical brand icon treatment across welcome and storefront dark headers. */
+.welcome-guide .welcome-brand .mark{
+  width:40px;
+  height:40px;
+  padding:0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  object-fit:contain;
+  flex-shrink:0;
+}
