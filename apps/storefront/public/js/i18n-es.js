@@ -5,7 +5,7 @@ window.SITS_ES=Object.assign(window.SITS_ES||{}, {
   "API documentation ↗":"Documentación de la API ↗",
   "OWASP API SECURITY LAB":"LABORATORIO DE SEGURIDAD DE API",
   "OWASP API SECURITY TOP 10:2023 · HANDS-ON LAB":"OWASP API SECURITY TOP 10:2023 · LABORATORIO PRÁCTICO",
-  "Practice API security assessment in an intentionally vulnerable e-commerce environment. All data and accounts are fictional.":"Practica las evaluaciones de seguridad de API en una tienda en línea intencionalmente vulnerable. Todos los datos y las cuentas son ficticios.",
+  "An intentionally vulnerable e-commerce web application designed to practice the identification, exploitation, and analysis of API security vulnerabilities aligned with OWASP API Security Top 10.":"Una aplicación web de comercio electrónico intencionalmente vulnerable, diseñada para practicar la identificación, explotación y análisis de vulnerabilidades de seguridad en APIs, alineadas con OWASP API Security Top 10.",
   "Get started →":"Comenzar →",
   "Enter Super Insecure Tech Store ↗":"Entrar a Super Insecure Tech Store ↗",
   "Enter store ↗":"Entrar a la tienda ↗",
