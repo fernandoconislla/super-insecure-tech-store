@@ -17,6 +17,8 @@ window.SITS_ES=Object.assign(window.SITS_ES||{}, {
   "Three interfaces. One controlled training environment.":"Tres interfaces. Un entorno de prácticas controlado.",
   "01 / LAB ACCESS":"01 / ACCESO AL LABORATORIO",
   "MAIN PORTAL":"PORTAL PRINCIPAL",
+  "Open Super Insecure Tech Store ↗":"Abrir Super Insecure Tech Store ↗",
+  "Open Meridian Supply ↗":"Abrir Meridian Supply ↗",
   "Where to connect":"Dónde conectarse",
   "Open the storefront or supplier portal. CPU, RAM and latency monitoring is available to administrators inside Super Insecure Tech Store.":"Abre la tienda o el portal del proveedor. Los administradores pueden supervisar el uso de CPU, RAM y latencia desde Super Insecure Tech Store.",
   "PORT":"PUERTO",
