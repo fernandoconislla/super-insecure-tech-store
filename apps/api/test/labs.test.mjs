@@ -13,12 +13,12 @@ test('all ten challenge objectives, subtitles and walkthroughs are English-only'
  const source=readFileSync('apps/storefront/src/Challenges.tsx','utf8');
  const solutions=readFileSync('apps/storefront/src/ChallengeSolutions.ts','utf8');
  const api07=readFileSync('apps/storefront/src/Api07Walkthrough.ts','utf8');
- const entries=[...source.matchAll(/\\{id:'(api\\d\\d)',title:'[^']+',subtitle:'([^']+)',objective:'([^']+)',hints:/g)];
+ const entries=[...source.matchAll(/\{id:'(api\d\d)',title:'[^']+',subtitle:'([^']+)',objective:'([^']+)',hints:/g)];
  assert.equal(entries.length,10);
  assert.deepEqual(entries.map(m=>m[1]),Array.from({length:10},(_,i)=>'api'+String(i+1).padStart(2,'0')));
  for(const [,id,subtitle,objective] of entries){
   assert.ok(subtitle.trim().length>10,id+' requires a descriptive English category');
-  assert.match(objective,/\\. Is it possible .*\\?$/,id+' requires an English business scenario and investigative question');
+  assert.match(objective,/\. Is it possible .*\?$/,id+' requires an English business scenario and investigative question');
   assert.doesNotMatch(objective,/^(Sign in|Open|Capture|Modify|Inspect|Repeat) /i,id+' should describe a scenario, not instructional steps');
  }
  assert.match(entries.find(m=>m[1]==='api02')[3],/JWT/);
@@ -32,8 +32,8 @@ test('all ten challenge objectives, subtitles and walkthroughs are English-only'
   const start=solutions.indexOf(id+':'),end=solutions.indexOf('api'+String(Number(id.slice(3))+1).padStart(2,'0')+':',start);
   assert.ok(start>=0&&end>start,id+' walkthrough must exist');
   const section=solutions.slice(start,end);
-  assert.match(section,/Step 1\\./);
-  assert.doesNotMatch(section,/Paso \\d|EJEMPLO DIDÁCTICO|Payload modificado|Inicia sesión|El servidor/i,id+' should contain English instructions only');
+  assert.match(section,/Step 1\./);
+  assert.doesNotMatch(section,/Paso \d|EJEMPLO DIDÁCTICO|Payload modificado|Inicia sesión|El servidor/i,id+' should contain English instructions only');
  }
  for(const [label,content] of [['Challenges',source],['ChallengeSolutions',solutions],['API07',api07]]){
   assert.doesNotMatch(content,/[áéíóúñÁÉÍÓÚÑ¿¡]/,label+' contains Spanish characters');
