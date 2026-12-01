@@ -1341,3 +1341,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .welcome-guide .guide-portal-side{grid-template-rows:auto;gap:14px}
   .welcome-guide .guide-portal-side>.guide-card{padding:20px}
 }
+
+/* Administration header: same account/navigation rhythm as storefront. */
+.shop-header:has(.admin-primary-nav){gap:clamp(9px,1.6vw,22px)}
+.shop-header .admin-primary-nav{
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(2px,.7vw,10px);
+  margin-left:auto;
+  min-width:0;
+}
+.shop-header .admin-primary-nav>button{white-space:nowrap}
+.shop-header .admin-account-menu{flex:0 0 auto}
+.shop-header .admin-account-menu>button{white-space:nowrap}
+.shop-header:has(.admin-primary-nav) .shop-language-slot{margin-left:0;flex:0 0 auto}
+@media(max-width:1000px){
+  .shop-header:has(.admin-primary-nav){column-gap:10px;row-gap:9px}
+  .shop-header .admin-primary-nav{order:3;flex-basis:100%;margin:0;justify-content:center;flex-wrap:wrap}
+  .shop-header .admin-account-menu{margin-left:auto}
+  .shop-header:has(.admin-primary-nav) .shop-language-slot{order:2}
+}
+@media(max-width:600px){
+  .shop-header .admin-primary-nav{gap:0}
+  .shop-header .admin-primary-nav>button{font-size:12px;padding:8px 7px;min-height:38px}
+  .shop-header .admin-account-menu .account-nav-name{display:none}
+}
