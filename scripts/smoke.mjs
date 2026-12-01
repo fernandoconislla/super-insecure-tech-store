@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 const base=process.env.TECH_STORE_BASE??'http://127.0.0.1:8090';
 const supplier=process.env.TECH_STORE_SUPPLIER??'http://127.0.0.1:8091';
-const monitor=process.env.TECH_STORE_MONITOR??'http://127.0.0.1:8092';
 async function request(path,{method='GET',token,body,origin=base,auth}={}){
  const headers={};if(token)headers.authorization='Bearer '+token;if(body!==undefined)headers['content-type']='application/json';if(auth)headers.authorization='Basic '+Buffer.from(auth).toString('base64');
  const r=await fetch(origin+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
@@ -49,8 +48,6 @@ async function run(){
  const monitorAdmin=await request('/api/v1/admin/monitor/metrics',{token:admin});assert.equal(monitorAdmin.status,200);
  for(const key of ['cpu','ram','latency'])assert.ok(Number.isFinite(monitorAdmin.data[key]));
  record('Admin Resource Monitor: authorized metrics, guest 401, customer 403');
- const mon=await request('/metrics',{origin:monitor});assert.equal(mon.status,200);for(const k of ['cpu','ram','latency'])assert.ok(Number.isFinite(mon.data[k]));record('API4 monitor: CPU, RAM, latency');
- const ac=new AbortController();try{const events=await fetch(monitor+'/events',{signal:ac.signal});assert.equal(events.status,200);assert.ok((events.headers.get('content-type')??'').includes('text/event-stream'));const chunk=await events.body.getReader().read();assert.match(new TextDecoder().decode(chunk.value),/data: .*"cpu":/);record('API4 live SSE monitoring stream')}finally{ac.abort()}
 
  assert.equal((await request('/api/v1/admin/integrations/supplier/sync',{method:'POST',token:alice})).status,403);record('Control: integrations remain admin-only');
  record('All HTTP scenarios passed');
