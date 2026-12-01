@@ -81,6 +81,6 @@ test('All ten OWASP in-app technical guides translate while preserving HTTP requ
     await expect(page.locator('.challenge-solution-steps h5').first()).toContainText('Paso 1.');
     await expect(page.locator('.challenge-solution > h4')).toContainText(['Explotación paso a paso','Causa raíz','Remediación','Verificación tras la corrección']);
     const examples=await page.locator('.challenge-solution-steps pre').allTextContents();
-    expect(examples.some(text=>/\\b(GET|POST|PATCH) \\/api\\//.test(text)),'Challenge '+id+' retains its original HTTP examples').toBeTruthy();
+    expect(examples.some(text=>/\b(GET|POST|PATCH) \/api\//.test(text)),'Challenge '+id+' retains its original HTTP examples').toBeTruthy();
   }
 });
