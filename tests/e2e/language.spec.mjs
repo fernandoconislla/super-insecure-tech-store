@@ -46,6 +46,12 @@ test('Spanish is remembered between separate port origins for supplier and resou
   await expect(page.locator('label').first()).toContainText('Usuario');
   await expect(page.locator('#sits-language-switch button[data-language="es"]')).toHaveAttribute('aria-pressed','true');
 
+  await page.locator('#user').fill('admin');
+  await page.locator('#password').fill('admin');
+  await page.locator('#login button').click();
+  await expect(page.getByRole('heading',{name:'Catálogo de productos'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Guardar cambios'}).first()).toBeVisible();
+
   await page.goto(monitor+'/');
   await expect(page.getByRole('heading',{name:'Monitorización del sistema'})).toBeVisible();
   await expect(page.getByText('Uso de CPU de la API')).toBeVisible();
@@ -62,4 +68,18 @@ test('The Swagger UI remains in English and has no language switcher',async({pag
   await page.goto(base+'/api/docs');
   await expect(page.locator('#sits-language-switch')).toHaveCount(0);
   await expect(page.locator('#swagger-ui')).toBeVisible();
+});
+
+test('All ten OWASP in-app technical guides translate while preserving HTTP request examples',async({page})=>{
+  await page.goto('/challenges?api=api01');
+  await choose(page,'es');
+  for(let i=1;i<=10;i++){
+    const id='api'+String(i).padStart(2,'0');
+    if(i>1)await page.locator('.challenge-sidebar button').nth(i-1).click();
+    await expect(page.locator('.challenge-detail-top')).toContainText(id.toUpperCase());
+    await page.getByRole('button',{name:'Mostrar solución'}).click();
+    await expect(page.locator('.challenge-solution-steps h5').first()).toContainText('Paso 1.');
+    await expect(page.locator('.challenge-solution > h4')).toContainText(['Explotación paso a paso','Causa raíz','Remediación','Verificación tras la corrección']);
+    await expect(page.locator('.challenge-solution-steps pre').first()).toContainText(/^(GET|POST|PATCH) /);
+  }
 });
