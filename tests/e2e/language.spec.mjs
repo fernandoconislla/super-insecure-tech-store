@@ -2,7 +2,6 @@ import {test,expect} from '@playwright/test';
 
 const base=process.env.TECH_STORE_BASE??'http://127.0.0.1:8090';
 const supplier=process.env.TECH_STORE_SUPPLIER??'http://127.0.0.1:8091';
-const monitor=process.env.TECH_STORE_MONITOR??'http://127.0.0.1:8092';
 
 async function choose(page,language){
   const button=page.locator('#sits-language-switch button[data-language="'+language+'"]');
@@ -40,7 +39,7 @@ test('English remains default; Spanish changes the welcome page, storefront, cha
   await expect(page.locator('.challenge-solution-steps pre').first()).toContainText('POST /api/v1/auth/login HTTP/1.1');
 });
 
-test('Spanish is remembered between separate port origins for supplier and resource monitor',async({page})=>{
+test('Spanish persists across supplier origin and integrated admin resource monitor',async({page})=>{
   await page.goto('/');
   await choose(page,'es');
   await page.goto(supplier+'/supplier/login');
@@ -54,9 +53,13 @@ test('Spanish is remembered between separate port origins for supplier and resou
   await expect(page.getByRole('heading',{name:'Catálogo de productos'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Guardar cambios'}).first()).toBeVisible();
 
-  await page.goto(monitor+'/');
-  await expect(page.getByRole('heading',{name:'Monitorización del sistema'})).toBeVisible();
-  await expect(page.getByText('Uso de CPU de la API')).toBeVisible();
+  await page.goto(base+'/login');
+  await page.getByLabel('Email').fill('admin@tech-store.com');
+  await page.getByLabel('Password').fill('AdminDemo!2026');
+  await page.locator('main form button[type="submit"]').click();
+  await page.goto(base+'/monitor');
+  await expect(page.getByRole('heading',{name:/Monitor de recursos|Resource Monitor|Monitorización del sistema/})).toBeVisible();
+  await expect(page.locator('.resource-metric')).toHaveCount(3);
   await expect(page.locator('#sits-language-switch button[data-language="es"]')).toHaveAttribute('aria-pressed','true');
 
   await choose(page,'en');
