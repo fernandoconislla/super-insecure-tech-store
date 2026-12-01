@@ -7,6 +7,7 @@
   var originalNodes=new WeakMap();
   var originalAttributes=new WeakMap();
   var current='en';
+  var originalPageTitle=document.title;
   var working=false;
   var scheduled=false;
 
@@ -39,6 +40,7 @@
       [/^Product #(\d+)$/,function(m){return 'Producto #'+m[1];}],
       [/^Product #(\d+) · (.+)$/,function(m){return 'Producto #'+m[1]+' · '+translateString(m[2]);}],
       [/^Revision (\d+)( · .+)?$/,function(m){return 'Revisión '+m[1]+(m[2]||'');}],
+      [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})$/,function(m){return ({Jan:'ene',Feb:'feb',Mar:'mar',Apr:'abr',May:'may',Jun:'jun',Jul:'jul',Aug:'ago',Sep:'sep',Oct:'oct',Nov:'nov',Dec:'dic'})[m[1]]+' '+m[2]+', '+m[3];}],
       [/^Last reading: (.+)$/,function(m){return 'Última lectura: '+m[1];}],
       [/^(\d+) active products$/,function(m){return m[1]+' productos activos';}],
       [/^(\d+) available$/,function(m){return m[1]+' disponibles';}],
@@ -192,6 +194,7 @@
     try {
       current=storedLanguage();
       document.documentElement.lang=current;
+      document.title=current==='es'&&dictionary[originalPageTitle]?dictionary[originalPageTitle]:originalPageTitle;
       ensureSelector();
       registerChallengeTexts();
       translateElement(document.body);
