@@ -1215,3 +1215,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .challenge-page .challenge-header-actions{gap:9px}
   .shop-header .shop-language-slot{margin-left:auto}
 }
+
+/* Compact commercial footer, without lab-specific links. */
+.shop-footer .shop-footer-divider{width:min(100%,520px);height:1px;background:#345166;margin:7px 0 2px}
+.shop-footer>small{font-size:11px;color:#8199a9;text-align:center}
