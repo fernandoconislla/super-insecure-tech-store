@@ -54,6 +54,7 @@ jobs:
             let s="";
             process.stdin.on("data",x=>s+=x).on("end",()=>{
               const config=JSON.parse(s);
+              if(config.name!=="super-insecure-tech-store")process.exit(1);
               if(!config.volumes?.tech_store_data || config.volumes.tech_store_data.name!=="tech_store_data")process.exit(1);
               if(!config.services?.["tech-store"]?.volumes?.some(v=>v.source==="tech_store_data"&&v.target==="/data"))process.exit(1);
             })
