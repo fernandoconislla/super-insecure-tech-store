@@ -8,6 +8,8 @@ It simulates an online store with authentication, product search, shopping carts
 
 > **Warning:** This application contains intentional vulnerabilities. Run it only in controlled, isolated lab environments. Do not expose it to the Internet or use real customer, credential, or payment data.
 
+![Super Insecure Tech Store storefront](assets/storefront-preview.webp)
+
 ---
 
 ## Requirements
