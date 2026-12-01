@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import './style.css';
 import Welcome from './Welcome.js';
 import Challenges from './Challenges.js';
+import {catalogImage} from './CatalogArtwork.js';
 function TrashGlyph(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 4h4m-8 3 1 13h10l1-13M10 11v6m4-6v6"/></svg>}
 function CartGlyph(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h2l2.3 10.5a2 2 0 0 0 2 1.5h9.4a2 2 0 0 0 2-1.5L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg>}
 const apiEndpoints = {
@@ -39,27 +40,6 @@ function normalizeOrderDetail(value:OrderDetail):OrderDetail {
 }
 function normalizeSupplier(value:SyncItem):SyncItem{return {...value,price:validPrice(value?.price,'supplier product')}}
 
-const specificImages=new Set([1000,1001,1002,1003,1006,1100,1101]);
-function catalogImage(p:Product):string {
- if(p.image_path)return p.image_path;
- if(specificImages.has(p.id))return '/images/products/'+p.id+'.svg';
- const n=p.name.toLowerCase();
- let artwork='';
- if(/keyboard/.test(n))artwork='<rect x="93" y="122" width="294" height="136" rx="18" fill="#243f54"/>'+Array.from({length:5},(_,r)=>Array.from({length:11},(_,c)=>'<rect x="'+(110+c*24)+'" y="'+(137+r*21)+'" width="19" height="15" rx="3" fill="'+((r+c)%3===0?'#8bd5e4':'#d1e8ed')+'"/>').join('')).join('');
- else if(/mouse/.test(n))artwork='<rect x="185" y="89" width="110" height="188" rx="53" fill="#27485d"/><path d="M240 92V168" stroke="#e2f0f4" stroke-width="5"/><rect x="230" y="128" width="20" height="38" rx="9" fill="#8ad0df"/>';
- else if(/monitor|webcam/.test(n))artwork='<rect x="85" y="93" width="310" height="184" rx="16" fill="#263f55"/><rect x="99" y="107" width="282" height="155" rx="6" fill="#8dc7d7"/><path d="M240 277v25m-65 0h130" stroke="#31495c" stroke-width="13"/>';
- else if(/laptop|notebook|dock/.test(n))artwork='<rect x="120" y="86" width="240" height="181" rx="13" fill="#24475d"/><rect x="132" y="98" width="216" height="150" rx="5" fill="#8dc8db"/><path d="M86 273h308l-22 22H108z" fill="#395e72"/>';
- else if(/headset|headphone|speaker/.test(n))artwork='<path d="M155 192v-36a85 85 0 01170 0v36" fill="none" stroke="#244b62" stroke-width="26"/><rect x="135" y="179" width="53" height="98" rx="21" fill="#315f76"/><rect x="292" y="179" width="53" height="98" rx="21" fill="#315f76"/>';
- else if(/chair/.test(n))artwork='<rect x="175" y="91" width="130" height="126" rx="27" fill="#31566b"/><rect x="147" y="222" width="188" height="26" rx="13" fill="#264a60"/><path d="M240 248v50m-55 0h110" stroke="#32586f" stroke-width="12"/>';
- else if(/lamp/.test(n))artwork='<path d="M185 106h110l-32 93h-46z" fill="#315c71"/><path d="M240 199v93m-64 0h128" stroke="#355a70" stroke-width="13"/><path d="M217 208h46l23 18h-92z" fill="#e7f7f2"/>';
- else if(/stand|arm/.test(n))artwork='<path d="M180 115l120 40-70 105m0 0v33m-66 0h132" fill="none" stroke="#31586e" stroke-width="18" stroke-linecap="round"/><rect x="156" y="94" width="159" height="39" rx="12" fill="#8fc8d6"/>';
- else if(/ssd/.test(n))artwork='<rect x="159" y="91" width="162" height="203" rx="20" fill="#31576e"/><rect x="184" y="117" width="112" height="117" rx="11" fill="#84c6d5"/><rect x="220" y="266" width="40" height="9" rx="4" fill="#dbecf2"/>';
- else if(/charger|hub|cable|usb|adapter|power/.test(n))artwork='<rect x="142" y="126" width="196" height="137" rx="27" fill="#315b71"/><rect x="181" y="160" width="118" height="20" rx="8" fill="#9dd9e3"/><rect x="181" y="195" width="118" height="20" rx="8" fill="#9dd9e3"/><path d="M204 126V94m72 32V94" stroke="#375970" stroke-width="15"/>';
- else artwork='<rect x="145" y="117" width="190" height="140" rx="25" fill="#315970"/><rect x="168" y="142" width="144" height="90" rx="9" fill="#92cbd7"/>';
- const label=p.name.replace(/&/g,'&amp;').replace(/</g,'&lt;').slice(0,36);
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#edf6f8"/><stop offset="1" stop-color="#cee4eb"/></linearGradient></defs><rect width="480" height="360" fill="url(#bg)"/><ellipse cx="240" cy="290" rx="157" ry="20" fill="#a3c2cd" opacity=".3"/>'+artwork+'<text x="240" y="337" font-family="Arial,sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#31566b">'+label+'</text></svg>';
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-}
 const money=(value:string|number)=>typeof value==='string'&&usdPattern.test(value)&&Number.isFinite(Number(value))?String.fromCharCode(36)+value:'Price unavailable';
 type GuestLine={product_id:number;quantity:number};
 const guestKey='tech-store-guest-cart-v1';

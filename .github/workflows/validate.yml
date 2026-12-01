@@ -36,6 +36,8 @@ jobs:
         run: npm run build -w @tech-store/api
       - name: Build storefront
         run: npm run build -w @tech-store/storefront
+      - name: Verify premium SVG product artwork and seed variants
+        run: node --experimental-strip-types --test scripts/test-product-artwork.mjs
       - name: Verify API09 discovery reference in production JavaScript
         shell: bash
         run: |
