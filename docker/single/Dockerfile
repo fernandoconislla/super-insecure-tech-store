@@ -18,6 +18,7 @@ COPY --from=build /work/apps/api/package.json ./apps/api/package.json
 COPY --from=build /work/apps/storefront/dist /usr/share/nginx/html
 COPY database ./database
 COPY services ./services
+COPY --from=build /work/apps/storefront/public/js/i18n*.js /work/services/shared/
 COPY docker/single/nginx.conf /etc/nginx/sites-available/default
 COPY docker/single/start.sh /usr/local/bin/tech-store-start
 RUN chmod +x /usr/local/bin/tech-store-start && mkdir -p /data /supplier-data && chown -R node:node /data /supplier-data
