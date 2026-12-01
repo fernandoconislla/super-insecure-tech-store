@@ -52,7 +52,7 @@ The deployment uses **one Docker Compose service/container** running multiple pr
 | [API06: Unrestricted Access to Sensitive Business Flows](http://127.0.0.1:8090/challenges?api=api06) | Repeated purchases bypass a per-customer limited-edition purchase rule. |
 | [API07: Server Side Request Forgery](http://127.0.0.1:8090/challenges?api=api07) | The image importer can read the internal HTML portal and retrieve a fictional employee directory as JSON through SSRF. |
 | [API08: Security Misconfiguration](http://127.0.0.1:8090/challenges?api=api08) | An invalid order identifier exposes verbose internal error details. |
-| [API09: Improper Inventory Management](http://127.0.0.1:8090/challenges?api=api09) | An undocumented experimental API version exposes orders without authentication. |
+| [API09: Improper Inventory Management](http://127.0.0.1:8090/challenges?api=api09) | An undocumented experimental API version returns every order without authentication, including customer names and emails, purchased items and available masked payment metadata. |
 | [API10: Unsafe Consumption of APIs](http://127.0.0.1:8090/challenges?api=api10) | A supplier-controlled product description executes JavaScript in the storefront after synchronization. |
 
 API10 focuses on **one Stored XSS scenario** caused by unsafe consumption of supplier data. Other supplier information, including prices, remains subject to business validation. The links above point to a **locally running instance**; replace `127.0.0.1` with the lab host's reachable IP if accessing from another VM.
