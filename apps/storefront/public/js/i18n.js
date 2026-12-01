@@ -1,0 +1,165 @@
+(function () {
+  'use strict';
+  // Text-only localization. HTTP bodies, endpoints, JSON properties, user input,
+  // and intentionally vulnerable markup are not rewritten or sanitized.
+  var cookieName='tech_store_language';
+  var dictionary=window.SITS_ES||{};
+  var originalNodes=new WeakMap();
+  var originalAttributes=new WeakMap();
+  var current='en';
+  var working=false;
+  var scheduled=false;
+
+  function storedLanguage() {
+    var value=document.cookie.split(';').map(function(x){return x.trim();}).find(function(x){return x.indexOf(cookieName+'=')===0;});
+    return value&&value.split('=')[1]==='es'?'es':'en';
+  }
+  function setLanguage(language) {
+    if(language!=='es'&&language!=='en')return;
+    document.cookie=cookieName+'='+language+'; Path=/; SameSite=Lax; Max-Age=31536000';
+    current=language;
+    document.documentElement.lang=language;
+    refresh();
+    window.dispatchEvent(new CustomEvent('site-language-change',{detail:{language:language}}));
+  }
+  function preserveSpacing(original,value){
+    var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(original);
+    return (m?m[1]:'')+value+(m?m[3]:'');
+  }
+  function translateString(source){
+    if(current==='en'||!source||!source.trim())return source;
+    var key=source.trim();
+    if(Object.prototype.hasOwnProperty.call(dictionary,key))return preserveSpacing(source,dictionary[key]);
+    var rules=[
+      [/^Challenge (\d+) of 10$/,function(m){return 'Desafío '+m[1]+' de 10';}],
+      [/^Choose challenge · (API\d+)$/,function(m){return 'Elegir desafío · '+m[1];}],
+      [/^Results for [“"](.+)[”"]$/,function(m){return 'Resultados de «'+m[1]+'»';}],
+      [/^Order #(\d+)$/i,function(m){return (key[0]==='O'?'Pedido':'PEDIDO')+' #'+m[1];}],
+      [/^ORDER #(\d+)$/,function(m){return 'PEDIDO #'+m[1];}],
+      [/^Product #(\d+)$/,function(m){return 'Producto #'+m[1];}],
+      [/^Product #(\d+) · (.+)$/,function(m){return 'Producto #'+m[1]+' · '+translateString(m[2]);}],
+      [/^Revision (\d+)( · .+)?$/,function(m){return 'Revisión '+m[1]+(m[2]||'');}],
+      [/^Last reading: (.+)$/,function(m){return 'Última lectura: '+m[1];}],
+      [/^(\d+) active products$/,function(m){return m[1]+' productos activos';}],
+      [/^(\d+) available$/,function(m){return m[1]+' disponibles';}],
+      [/^(\d+) products?$/,function(m){return m[1]+' productos';}],
+      [/^MAX\. (\d+) PER CUSTOMER$/,function(m){return 'MÁX. '+m[1]+' POR CLIENTE';}],
+      [/^Maximum (\d+) per customer$/,function(m){return 'Máximo '+m[1]+' por cliente';}],
+      [/^Limited edition · Maximum (\d+) per customer$/,function(m){return 'Edición limitada · Máximo '+m[1]+' por cliente';}],
+      [/^(\d+) in stock$/,function(m){return m[1]+' disponibles';}],
+      [/^Only (\d+) left$/,function(m){return 'Solo quedan '+m[1];}],
+      [/^Expires (\d{2}\/\d{4})$/,function(m){return 'Vence '+m[1];}],
+      [/^Open (.+) ↗$/,function(m){return 'Abrir '+m[1]+' ↗';}],
+      [/^View (.+) →$/,function(m){return 'Ver '+translateString(m[1])+' →';}],
+      [/^(\d+) of (\d+) products$/,function(m){return m[1]+' de '+m[2]+' productos';}],
+      [/^Showing (\d+) of (\d+) products$/,function(m){return 'Mostrando '+m[1]+' de '+m[2]+' productos';}],
+      [/^(\d+) results?$/,function(m){return m[1]+' resultados';}],
+      [/^Loaded (\d+) products?$/,function(m){return m[1]+' productos cargados';}],
+      [/^Confirmed$/,function(){return 'Confirmado';}],
+      [/^● Confirmed$/,function(){return '● Confirmado';}],
+      [/^● Live$/,function(){return '● En vivo';}],
+      [/^(\d+) · version (\d+)$/,function(m){return m[1]+' · versión '+m[2];}],
+      [/^(.+) · (\d+) available · ID (.+)$/,function(m){return translateString(m[1])+' · '+m[2]+' disponibles · ID '+m[3];}],
+      [/^(.+) · No real payments ·$/,function(m){return translateString(m[1])+' · Sin pagos reales ·';}],
+      [/^Super Insecure Tech Store (.+) for everyday work\. Model (\d+)\.$/,function(m){return 'Super Insecure Tech Store '+translateString(m[1])+' para el trabajo diario. Modelo '+m[2]+'.';}],
+      [/^(Compact|Pro|Essential|Premium|Studio|Everyday|Ultra|Classic|Portable|Smart) (Mechanical Keyboard|Wireless Mouse|USB-C Hub|Laptop Stand|Desk Lamp|Bluetooth Speaker|Webcam|USB-C Cable|Portable SSD|Ergonomic Chair|Monitor Arm|Travel Charger|Gaming Headset|Notebook Dock|Wireless Charger) (\d+)$/,function(m){
+        return translateString(m[1])+' '+translateString(m[2])+' '+m[3];
+      }]
+    ];
+    for(var i=0;i<rules.length;i++){
+      var match=key.match(rules[i][0]);
+      if(match)return preserveSpacing(source,rules[i][1](match));
+    }
+    return source;
+  }
+  function translatableNode(node){
+    var parent=node.parentElement;
+    if(!parent)return false;
+    return !parent.closest('script,style,pre,code,kbd,samp,svg,noscript,textarea,[data-no-translate],#sits-language-switch');
+  }
+  function translateNode(node){
+    if(!translatableNode(node))return;
+    var cached=originalNodes.get(node);
+    var raw=node.nodeValue||'';
+    var original=cached&&cached.output===raw?cached.original:raw;
+    var translated=translateString(original);
+    if(translated!==raw)node.nodeValue=translated;
+    originalNodes.set(node,{original:original,output:translated});
+  }
+  function translateAttribute(el,attribute) {
+    if(el.closest('pre,code,[data-no-translate],#sits-language-switch'))return;
+    if(!el.hasAttribute(attribute))return;
+    var cache=originalAttributes.get(el)||{};
+    var raw=el.getAttribute(attribute)||'';
+    var entry=cache[attribute];
+    var original=entry&&entry.output===raw?entry.original:raw;
+    var translated=translateString(original);
+    if(translated!==raw)el.setAttribute(attribute,translated);
+    cache[attribute]={original:original,output:translated};
+    originalAttributes.set(el,cache);
+  }
+  function translateElement(el){
+    if(!el||el.nodeType!==1)return;
+    if(el.matches('script,style,pre,code,kbd,samp,svg,noscript,textarea,[data-no-translate],#sits-language-switch'))return;
+    ['placeholder','aria-label','title','alt'].forEach(function(a){translateAttribute(el,a);});
+    Array.from(el.childNodes).forEach(function(child){
+      if(child.nodeType===3)translateNode(child);
+      else if(child.nodeType===1)translateElement(child);
+    });
+  }
+  function ensureSelector(){
+    if(document.getElementById('sits-language-switch'))return;
+    var root=document.body;
+    if(!root)return;
+    var container=document.createElement('div');
+    container.id='sits-language-switch';
+    container.setAttribute('role','group');
+    container.setAttribute('aria-label','Language / Idioma');
+    container.innerHTML='<button type="button" data-language="en" aria-label="English">EN</button><button type="button" data-language="es" aria-label="Español">ES</button>';
+    container.addEventListener('click',function(e){
+      var button=e.target.closest('button[data-language]');
+      if(button)setLanguage(button.getAttribute('data-language'));
+    });
+    root.appendChild(container);
+  }
+  function updateSelector(){
+    var box=document.getElementById('sits-language-switch');
+    if(!box)return;
+    Array.from(box.querySelectorAll('button')).forEach(function(button){
+      var selected=button.getAttribute('data-language')===current;
+      button.setAttribute('aria-pressed',String(selected));
+      button.classList.toggle('selected',selected);
+    });
+  }
+  function refresh(){
+    if(working)return;
+    working=true;
+    try {
+      current=storedLanguage();
+      document.documentElement.lang=current;
+      ensureSelector();
+      translateElement(document.body);
+      updateSelector();
+    } finally {working=false;}
+  }
+  function schedule(){
+    if(scheduled)return;
+    scheduled=true;
+    requestAnimationFrame(function(){scheduled=false;refresh();});
+  }
+  function initialize(){
+    if(location.pathname==='/api/docs'||location.pathname.startsWith('/api/docs/'))return;
+    var style=document.createElement('style');
+    style.textContent='#sits-language-switch{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:flex;gap:2px;padding:4px;border-radius:9px;background:#092b60;box-shadow:0 3px 18px #0003;font:700 12px system-ui,Arial,sans-serif}#sits-language-switch button{appearance:none;min-width:38px;min-height:32px;padding:5px 8px;cursor:pointer;border:0;border-radius:6px;background:transparent;color:#fff;font:inherit}#sits-language-switch button.selected{background:#fff;color:#092b60}#sits-language-switch button:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}@media(max-width:600px){#sits-language-switch{right:10px;bottom:10px}}';
+    document.head.appendChild(style);
+    current=storedLanguage();
+    refresh();
+    new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
+    window.addEventListener('focus',function(){if(current!==storedLanguage())refresh();});
+    window.addEventListener('pageshow',refresh);
+    window.addEventListener('storage',refresh);
+  }
+  window.SITS_I18N={setLanguage:setLanguage,getLanguage:storedLanguage,translate:translateString,refresh:refresh};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});
+  else initialize();
+})();
