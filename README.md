@@ -14,12 +14,6 @@ It simulates an online store with authentication, product search, shopping carts
 
 Using **Kali Linux** as the working machine is recommended.
 
-Requirements:
-
-- **Git**
-- **Docker Engine**
-- **Docker Compose v2**
-
 Install Docker and Docker Compose:
 
 ```bash
@@ -28,9 +22,8 @@ sudo apt install -y docker.io docker-compose
 sudo systemctl enable docker --now
 ```
 
-On current Kali Linux, the `docker-compose` package provides Compose v2, which this project runs using `docker compose`.
-
 ---
+
 ## Installation and Deployment
 
 ### 1. Download the project
@@ -54,11 +47,7 @@ This command builds the Docker image. Use `sudo docker compose build --no-cache`
 sudo docker compose up
 ```
 
-This starts the lab in the foreground and displays its logs in the terminal, as in Super Insecure Bank. Press `Ctrl+C` to stop the lab.
-
-**Tech Store now uses `restart: "no"`: the container will not start automatically after Kali Linux or Docker restarts.** Start the lab again with `sudo docker compose up` when you want to practice.
-
-**If you used an earlier version:** stop and remove its existing detached container with `sudo docker compose down` after updating the project, then start it with `sudo docker compose up`. This applies the new restart policy without deleting the lab's data volumes.
+This command starts the lab and shows the logs in the terminal. Press `Ctrl+C` to stop it.
 
 ### 4. Stop or reset the lab
 
@@ -108,7 +97,7 @@ http://10.10.10.10:8090
 http://10.10.10.10:8091/supplier/login
 ```
 
-The default Docker configuration publishes ports **8090–8092** on all host interfaces for multi-VM training. Port **8092** exposes a legacy monitor and must remain restricted to the lab network.
+The default Docker configuration publishes ports **8090–8092** on all host interfaces for multi-VM training. Port **8092** exposes an additional monitoring interface and must remain restricted to the lab network.
 
 ---
 
