@@ -66,7 +66,7 @@ jobs:
           docker compose ps
           curl -fsS http://127.0.0.1:8092/ -o /tmp/sits-monitor.html
           grep -q 'SUPER INSECURE TECH STORE / PERFORMANCE' /tmp/sits-monitor.html
-          docker compose exec -T tech-store node -e "fetch('http://127.0.0.1:80/staff').then(r=>r.text()).then(t=>{if(!t.includes('Super Insecure Tech Store Staff Directory'))process.exit(1)})"
+          docker compose exec -T tech-store node -e "fetch('http://127.0.0.1:80/staff').then(async r=>{if(!r.headers.get('content-type')?.startsWith('application/json'))process.exit(1);const d=await r.json();if(d.employees?.length!==4||!d.employees.some(e=>e.name==='Emily Carter'&&e.email==='emily.carter@tech-store.com'))process.exit(1)}).catch(()=>process.exit(1))"
           curl -fsS http://127.0.0.1:8092/metrics -o /tmp/sits-metrics.json
           curl -fsS -L http://127.0.0.1:8091/ -o /tmp/sits-supplier.html
           grep -q 'Sign in' /tmp/sits-supplier.html
@@ -86,6 +86,8 @@ jobs:
           curl -fsS http://127.0.0.1:8090/api/docs -o /tmp/sits-swagger.html
       - name: Verify ten OWASP API lab scenarios over HTTP
         run: node scripts/smoke.mjs
+      - name: Verify API07 internal JSON staff directory through SSRF
+        run: node scripts/check-api07-staff.mjs
       - name: Verify persistent data after container restart
         shell: bash
         run: |
