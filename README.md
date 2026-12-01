@@ -16,12 +16,13 @@ It simulates an online store with authentication, product search, shopping carts
 
 Using **Kali Linux** as the working machine is recommended.
 
-Install Docker and Docker Compose:
+Install Docker Engine and confirm that the **Docker Compose v2 plugin** is available. Install the Compose v2 package or plugin for your Kali Linux release if the final command reports that Compose is unavailable:
 
 ```bash
 sudo apt update
-sudo apt install -y docker.io docker-compose
+sudo apt install -y docker.io
 sudo systemctl enable docker --now
+sudo docker compose version
 ```
 
 ---
@@ -217,6 +218,38 @@ Would it be possible to discover an undocumented endpoint that exposes orders wi
 The store receives product updates from its external supplier, Meridian Supply.
 
 Would it be possible to execute malicious JavaScript in the store through supplier-controlled content?
+
+---
+
+## Automated validation
+
+A GitHub Actions workflow in `.github/workflows/validate.yml` validates each push to `main` and every pull request. It builds both applications, runs SQLite fixtures, launches the single Docker container, checks ports and API scenarios, validates data persistence and executes Playwright browser regression tests.
+
+To check the application locally, after starting Docker:
+
+```bash
+sudo docker compose ps
+curl -fsS http://127.0.0.1:8090/api/health
+curl -fsS http://127.0.0.1:8090/api/docs -o /dev/null
+curl -fsS http://127.0.0.1:8091/supplier/login -o /dev/null
+curl -fsS http://127.0.0.1:8092/ -o /dev/null
+```
+
+To run the full browser regression, use a **disposable, isolated lab**. The test suite resets lab data and must never be run against a deployment whose current practice data you want to retain:
+
+```bash
+npm install --no-audit --no-fund
+npx playwright install chromium
+TECH_STORE_E2E_ALLOW_RESET=YES npm run test:e2e
+```
+
+The canonical English walkthrough is `WALKTHROUGH.md`. It is generated directly from the in-app challenge definitions, not maintained as a second independent document. Check that it matches with:
+
+```bash
+node scripts/sync-walkthrough.mjs --check
+```
+
+Run `node scripts/sync-walkthrough.mjs` when the in-app walkthrough text is intentionally changed.
 
 ---
 
