@@ -1030,3 +1030,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .shop-content .catalog-grid .product-illustration {
   padding:10px 12px;
 }
+
+/* Limited-edition details live inside the image area, keeping
+   prices and cart buttons on one baseline across every product row. */
+.shop-content .product-media .product-badge-limited{
+  position:absolute;
+  top:14px;
+  left:14px;
+  z-index:2;
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  max-width:calc(100% - 28px);
+  padding:8px 10px;
+  border:1px solid #E8DFD3;
+  border-radius:7px;
+  background:#FFFFFF;
+  box-shadow:0 2px 8px #0D253814;
+  pointer-events:none;
+}
+.shop-content .product-badge-limited .product-badge-title{
+  color:#80511C;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.2;
+  letter-spacing:.9px;
+  white-space:nowrap;
+}
+.shop-content .product-badge-limited .product-badge-meta{
+  color:#0D2538;
+  font-size:10px;
+  font-weight:750;
+  line-height:1.2;
+  letter-spacing:.35px;
+  white-space:nowrap;
+}
