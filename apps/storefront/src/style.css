@@ -1090,3 +1090,53 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .shop-content .catalog-grid{grid-template-columns:minmax(0,1fr)}
   .shop-content .pagination-actions button{width:min(100%,320px)}
 }
+
+/* Lab access: both portals remain visible; the store is the primary destination. */
+.welcome-guide .guide-portal-access{
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+  align-items:stretch;
+}
+.welcome-guide .guide-portal-access>.guide-card{
+  display:flex;
+  flex-direction:column;
+  min-height:244px;
+  padding:24px;
+}
+.welcome-guide .guide-portal-access>.guide-card p{
+  flex:1;
+  margin-bottom:20px;
+}
+.welcome-guide .guide-portal-primary{
+  border:2px solid var(--nx-green);
+  background:#f8fcf9;
+}
+.welcome-guide .guide-portal-tags{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+}
+.welcome-guide .guide-primary-label{
+  color:var(--nx-green);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.welcome-guide .guide-portal-secondary{
+  border:1px solid #dce6ee;
+  background:#fff;
+}
+.welcome-guide .guide-portal-secondary .guide-access-button{
+  background:#fff;
+  border:1px solid #b9cbd5;
+  color:#274b5b!important;
+}
+.welcome-guide .guide-portal-secondary .guide-access-button:hover{
+  background:#edf5f7;
+  border-color:#91adbb;
+}
+@media(max-width:700px){
+  .welcome-guide .guide-portal-access{grid-template-columns:minmax(0,1fr)}
+  .welcome-guide .guide-portal-access>.guide-card{min-height:0;padding:20px}
+  .welcome-guide .guide-portal-access .guide-access-button{width:100%}
+}
