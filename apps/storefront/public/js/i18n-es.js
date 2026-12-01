@@ -319,6 +319,7 @@ window.SITS_ES=Object.assign(window.SITS_ES||{}, {
   // Additional dynamic UI states and split React text nodes
   "Loading…":"Cargando…",
   "View More":"Ver más",
+  "View more products":"Ver más productos",
   "Already purchased":"Ya comprado",
   "Limited":"Limitado",
   "Standard":"Estándar",
