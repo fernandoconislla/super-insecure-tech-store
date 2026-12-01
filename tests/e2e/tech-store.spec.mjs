@@ -93,7 +93,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
       expect(await response.text()).toContain('clip-path="url(#fracture)"');
     }
     await page.goto('/');
-    await expect(page.locator('.welcome-brand img.mark')).toHaveAttribute('src','/icons/super-insecure-tech-store-isotipo-principal-roto.svg');
+    await expect(page.locator('.welcome-brand img.mark')).toHaveAttribute('src','/icons/super-insecure-tech-store-isotipo-negativo-roto.svg');
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href','/icons/super-insecure-tech-store-isotipo-app-movil-roto.svg');
     await page.goto('/shop');
     await expect(page.locator('.shop-logo img.brand-icon')).toHaveAttribute('src','/icons/super-insecure-tech-store-isotipo-negativo-roto.svg');
@@ -140,15 +140,17 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await page.goto('/login');
     await page.getByRole('link',{name:'lab welcome page'}).click();
     await expect(page).toHaveURL(base+'/');
-    await expect(page.getByRole('heading',{name:'Sign in with a test account'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Where to connect'})).toBeVisible();
+    await expect(page.locator('.guide-account')).toHaveCount(3);
   });
 
-  test('footer About this lab opens the welcome page from the storefront',async({page})=>{
+  test('commercial footer keeps the store identity without demo or lab links',async({page})=>{
     await page.goto('/shop');
-    await expect(page.getByRole('link',{name:'About this lab'})).toBeVisible();
-    await page.getByRole('link',{name:'About this lab'}).click();
-    await expect(page).toHaveURL(base+'/');
-    await expect(page.getByRole('heading',{level:1,name:'Super Insecure Tech Store',exact:true})).toBeVisible();
+    const footer=page.locator('.shop-footer');
+    await expect(footer).toContainText('Everyday technology, thoughtfully chosen.');
+    await expect(footer).toContainText('© 2026 Super Insecure Tech Store');
+    await expect(footer.getByRole('link')).toHaveCount(0);
+    await expect(footer).not.toContainText('Demo storefront');
   });
 
   test('invalid saved JWT produces a sign-in prompt instead of a cart failure',async({page})=>{
@@ -253,7 +255,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await page.setViewportSize({width:1440,height:900});
     await page.goto('/shop');
     await expect(page.locator('.shop-header')).toBeVisible();
-    await expect(page.locator('.catalog-grid .product')).toHaveCount(10);
+    await expect(page.locator('.catalog-grid .product')).toHaveCount(12);
     const desktop=await page.evaluate(()=>{
       const color=s=>getComputedStyle(document.querySelector(s)).backgroundColor;
       const grid=getComputedStyle(document.querySelector('.catalog-grid')).gridTemplateColumns;
@@ -356,7 +358,9 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
 
   test('welcome CTA has readable secondary contrast and a filled services panel',async({page})=>{
     await page.goto('/');
-    await expect(page.locator('.environment-service')).toHaveCount(3);
+    await expect(page.locator('.welcome-hero-logo img')).toHaveAttribute('src','/icons/super-insecure-tech-store-isotipo-principal-roto.svg');
+    await expect(page.locator('.guide-portal-access .guide-card')).toHaveCount(3);
+    await expect(page.locator('.guide-portal-swagger a.guide-access-button')).toHaveAttribute('href',/\/api\/docs$/);
     const button=await page.locator('.welcome-actions .secondary-cta').evaluate(e=>({
       color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor
     }));
@@ -368,7 +372,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
 
   test('limited-edition cards align their prices and purchase buttons with the catalog',async({page})=>{
     await page.goto('/shop');
-    await expect(page.locator('.catalog-grid article.product')).toHaveCount(10);
+    await expect(page.locator('.catalog-grid article.product')).toHaveCount(12);
     const cards=[1002,1003,1006].map(id=>page.locator('.catalog-grid article.product').filter({has:page.locator('.media-'+id)}));
     for(const card of cards)await expect(card).toHaveCount(1);
     const limited=cards[2];
