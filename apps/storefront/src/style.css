@@ -1066,3 +1066,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   letter-spacing:.35px;
   white-space:nowrap;
 }
+
+/* Storefront pagination: centered beneath the full product grid. */
+.shop-content .pagination-actions{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  margin:28px 0 0;
+}
+.shop-content .pagination-actions button{
+  min-width:190px;
+  min-height:44px;
+  padding:11px 24px;
+  border-radius:9px;
+  font-weight:750;
+}
+/* Four columns on desktop, two on tablets, one on phones. */
+@media(max-width:900px){
+  .shop-content .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .shop-content .catalog-grid{grid-template-columns:minmax(0,1fr)}
+  .shop-content .pagination-actions button{width:min(100%,320px)}
+}
