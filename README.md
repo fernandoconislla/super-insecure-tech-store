@@ -192,6 +192,37 @@ git pull origin main
 docker compose up -d --build --wait
 ```
 
+### Migrating an installation with an old Compose project name
+
+The `compose.yaml` file explicitly declares `name: super-insecure-tech-store`, so the project name no longer depends on its checkout folder. A previous installation might still be running with a legacy directory-derived Compose name. Check the previous name with `docker compose ls --all` or the existing container label `com.docker.compose.project`.
+
+**Before starting the renamed stack**, pull the new configuration and stop the previous project to release ports 8090–8092. Replace `old-project` below with its exact prior Compose project name:
+
+```bash
+git pull origin main
+docker compose -p old-project down --remove-orphans
+```
+
+The store database persists in the explicitly named Docker volume `tech_store_data`, which survives `down` when `--volumes` is omitted. The supplier volume, however, is scoped to the Compose project name, and its name changes along with the project. **If you need to keep supplier edits**, copy its data before starting the new stack (replace `old-project` with the same earlier project name and verify that the old volume exists first):
+
+```bash
+docker volume inspect old-project_supplier_data
+docker volume create super-insecure-tech-store_supplier_data
+docker run --rm \
+  -v old-project_supplier_data:/source:ro \
+  -v super-insecure-tech-store_supplier_data:/destination \
+  alpine sh -c 'cp -a /source/. /destination/'
+```
+
+If the old supplier data is not needed, skip the copy and the new supplier service will initialize sample data:
+
+```bash
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Do **not** use `docker compose down --volumes` when migrating. An external `COMPOSE_PROJECT_NAME` environment variable or a `-p` argument will override the project name declared in `compose.yaml`.
+
 For a **non-destructive-infrastructure, but destructive-to-lab-state** reset, go to the **lab overview** (`/`) and use **Reset Lab Data**. Confirm the reset in the two-button dialog; no additional credentials or typed phrase are required. Anyone able to access this intentionally vulnerable lab can trigger a reset, so keep the deployment on an isolated, trusted network. This resets fictional orders, carts, products, and supplier changes, **overwriting your practice progress**. Close or refresh existing browser tabs afterward. A failed reset across the store and supplier may still require verification or a full volume reset; do not assume cross-service atomicity.
 
 **Troubleshooting quick checks:**
