@@ -86,6 +86,8 @@ jobs:
           curl -fsS http://127.0.0.1:8090/api/docs -o /tmp/sits-swagger.html
       - name: Verify ten OWASP API lab scenarios over HTTP
         run: node scripts/smoke.mjs
+      - name: Verify API07 internal JSON staff directory through SSRF
+        run: node scripts/check-api07-staff.mjs
       - name: Verify persistent data after container restart
         shell: bash
         run: |
