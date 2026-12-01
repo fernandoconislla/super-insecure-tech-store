@@ -22,6 +22,6 @@ COPY --from=build /work/apps/storefront/public/js/i18n*.js /work/services/shared
 COPY docker/single/nginx.conf /etc/nginx/sites-available/default
 COPY docker/single/start.sh /usr/local/bin/tech-store-start
 RUN chmod +x /usr/local/bin/tech-store-start && mkdir -p /data /supplier-data && chown -R node:node /data /supplier-data
-EXPOSE 8090 8091 8092
+EXPOSE 8090 8091
 STOPSIGNAL SIGTERM
 CMD ["/usr/local/bin/tech-store-start"]
