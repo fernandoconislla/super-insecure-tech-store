@@ -1,7 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {solutions} from './ChallengeSolutions.js';
-import {api07Walkthrough} from './Api07Walkthrough.js';
-const challengeSolutions:typeof solutions={...solutions,api07:api07Walkthrough};
+const challengeSolutions=solutions;
 type Challenge={id:string;title:string;subtitle:string;objective:string;hints:string[];verification:string;remediation:string};
 export const challenges:Challenge[]=[
 {id:'api01',title:'Broken Object Level Authorization',subtitle:'Incorrect object-level authorization',objective:'The store allows customers to view their order history and purchase details. Is it possible to access orders belonging to other customers without authorization?',hints:['Sign in as Alice and inspect the URL used to read one of her orders.','First open Alice\'s own order 5001 before testing the adjacent identifier 5002.','Keep Alice\'s token unchanged and check the customer_id returned by the order-detail API.'],verification:'Confirm whether a request for another customer’s order succeeds without object-level permission.',remediation:'Enforce ownership checks on every requested order.'},
