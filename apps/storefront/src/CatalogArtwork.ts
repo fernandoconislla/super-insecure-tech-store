@@ -214,7 +214,7 @@ function artwork(family:Family,v:number,id:number):string{
  // Common functional, premium details: discrete construction highlights.
  return a;
 }
-export function catalogImage(p:ProductArtwork):string{
+export function catalogImage<T extends ProductArtwork>(p:T):string{
  if(p.image_path)return p.image_path;
  if(bespoke.has(p.id))return '/images/products/'+p.id+'.svg';
  const family=familyFor(p.name),variant=variantFor(p.name,p.id);
