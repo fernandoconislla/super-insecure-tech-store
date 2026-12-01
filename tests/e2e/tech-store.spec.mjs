@@ -166,7 +166,8 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
       const id='api'+String(n).padStart(2,'0');
       await page.goto('/challenges?api='+id);
       await expect(page.locator('.challenge-detail-top')).toContainText('Challenge '+n+' of 10');
-      await expect(page.getByRole('heading',{name:'Objetivo del desafío'})).toBeVisible();
+      await expect(page.getByRole('heading',{name:'Challenge Objective'})).toBeVisible();
+      await expect(page.locator('.challenge-detail')).toContainText('Is it possible');
       await expect(page.getByRole('heading',{name:'Need a hint?'})).toHaveCount(0);
       await expect(page.getByRole('button',{name:'Reveal next hint'})).toHaveCount(0);
       await page.getByRole('button',{name:'Reveal solution'}).click();
