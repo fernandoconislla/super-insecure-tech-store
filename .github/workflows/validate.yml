@@ -70,10 +70,18 @@ jobs:
           set -euo pipefail
           test "$(docker compose ps -q | wc -l)" -eq 1
           docker compose ps
-          curl -fsS http://127.0.0.1:8092/ -o /tmp/sits-monitor.html
-          grep -q 'SUPER INSECURE TECH STORE / PERFORMANCE' /tmp/sits-monitor.html
+          # The monitor runs on container loopback and must never be published.
+          docker compose config --format json | node -e '
+            let s="";
+            process.stdin.on("data",x=>s+=x).on("end",()=>{
+              const ports=JSON.parse(s).services["tech-store"].ports??[];
+              const published=ports.map(p=>Number(p.published)).sort((a,b)=>a-b);
+              if(JSON.stringify(published)!==JSON.stringify([8090,8091]))process.exit(1);
+            })
+          '
+          docker compose exec -T tech-store node -e "fetch('http://127.0.0.1:8092/').then(async r=>{if(!r.ok||!(await r.text()).includes('SUPER INSECURE TECH STORE / PERFORMANCE'))process.exit(1)}).catch(()=>process.exit(1))"
           docker compose exec -T tech-store node -e "fetch('http://127.0.0.1:80/staff').then(async r=>{if(!r.headers.get('content-type')?.startsWith('application/json'))process.exit(1);const d=await r.json();if(d.employees?.length!==4||!d.employees.some(e=>e.name==='Emily Carter'&&e.email==='emily.carter@tech-store.com'))process.exit(1)}).catch(()=>process.exit(1))"
-          curl -fsS http://127.0.0.1:8092/metrics -o /tmp/sits-metrics.json
+          docker compose exec -T tech-store node -e "fetch('http://127.0.0.1:8092/metrics').then(async r=>{if(!r.ok)process.exit(1);const v=await r.json();if(!Number.isFinite(v.cpu)||!Number.isFinite(v.ram)||!Number.isFinite(v.latency))process.exit(1)}).catch(()=>process.exit(1))"
           curl -fsS -L http://127.0.0.1:8091/ -o /tmp/sits-supplier.html
           grep -q 'Sign in' /tmp/sits-supplier.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/supplier/panel)" = 302
