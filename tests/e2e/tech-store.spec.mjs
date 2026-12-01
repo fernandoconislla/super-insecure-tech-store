@@ -172,6 +172,20 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
       await page.getByRole('button',{name:'Reveal solution'}).click();
       await expect(page.getByRole('heading',{name:'Prerequisites'})).toHaveCount(0);
       await expect(page.getByRole('heading',{name:'Verification after fix'})).toBeVisible();
+      if(n>=4){
+        await expect(page.locator('.challenge-solution-steps li')).toHaveCount(4);
+        const labels=await page.locator('.challenge-solution-steps strong').allTextContents();
+        expect(labels.filter(label=>label==='Response').length,'API walkthrough '+id+' should show response evidence').toBeGreaterThanOrEqual(2);
+        await expect(page.locator('.challenge-solution')).toContainText('HTTP/1.1');
+      }
+      if(id==='api07')await expect(page.locator('.challenge-solution')).toContainText('http://127.0.0.1:80/staff');
+      if(id==='api08')await expect(page.locator('.challenge-solution')).toContainText('/api/v1/orders/abc');
+      if(id==='api09'){
+        await expect(page.locator('.challenge-solution')).toContainText('JavaScript Beautifier');
+        await expect(page.locator('.challenge-solution')).toContainText('orders');
+        await expect(page.locator('.challenge-solution')).toContainText('bob@tech-store.com');
+      }
+      if(id==='api10')await expect(page.locator('.challenge-solution')).toContainText('alert(1)');
     }
   });
 
