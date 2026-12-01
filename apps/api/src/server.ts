@@ -7,7 +7,6 @@ import {initialize,resetLabData} from './db.js';
 import {getPaymentMethods,payForOrder,getOrderPayment} from './payments.js';
 import {issueToken,verifyToken,validatePassword,ensureDemoPasswords} from './security.js';
 import {openApiSpec} from './openapi.js';
-import {updateProduct,buyOne} from './commerce.js';
 import {labReadOrder,labUpdateProduct} from './labs.js';
 import {api2UnsafeJwtSubject} from './api2.js';
 import {usd,publicProduct,publicCart,publicOrder,publicSupplier,centsFromUsd} from './money.js';
