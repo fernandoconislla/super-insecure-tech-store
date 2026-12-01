@@ -1011,3 +1011,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .shop-content .resource-chart-heading b{font-size:19px}
   .shop-content .resource-monitor-panel{padding:17px}
 }
+
+/* Unified premium merchandise photography backdrop.
+   Override older per-product pastel media gradients without affecting assets
+   uploaded through the intentionally vulnerable product image workflow. */
+.product-media,
+.shop-content .product-media,
+.shop-content .search-page .product-media,
+.shop-content .detail-image,
+.shop-content .editor-image-preview,
+.shop-content .inventory-thumbnail {
+  background:#F2F5F7;
+  background-image:none;
+}
+.shop-content .catalog-grid .product-media {
+  border-bottom:1px solid #E3E9ED;
+}
+.shop-content .catalog-grid .product-illustration {
+  padding:10px 12px;
+}
