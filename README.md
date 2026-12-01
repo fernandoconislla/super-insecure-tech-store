@@ -51,20 +51,12 @@ This command builds the Docker image. Use `sudo docker compose build --no-cache`
 ### 3. Start the application
 
 ```bash
-sudo docker compose up -d --wait
+sudo docker compose up
 ```
 
-The lab starts as one Compose service named `tech-store`. Check its status with:
+This starts the lab in the foreground and displays its logs in the terminal, as in Super Insecure Bank. Press `Ctrl+C` to stop the lab.
 
-```bash
-sudo docker compose ps
-```
-
-To view logs:
-
-```bash
-sudo docker compose logs -f tech-store
-```
+If Tech Store was previously started in detached mode (`-d`), first run `sudo docker compose down` to stop that existing container. This preserves the lab data.
 
 ### 4. Stop or reset the lab
 
