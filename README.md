@@ -50,7 +50,7 @@ The deployment uses **one Docker Compose service/container** running multiple pr
 | [API04: Unrestricted Resource Consumption](http://127.0.0.1:8090/challenges?api=api04) | Expensive product searches and large responses affect resource usage. |
 | [API05: Broken Function Level Authorization](http://127.0.0.1:8090/challenges?api=api05) | A customer calls a product-management function intended for administrators. |
 | [API06: Unrestricted Access to Sensitive Business Flows](http://127.0.0.1:8090/challenges?api=api06) | Repeated purchases bypass a per-customer limited-edition purchase rule. |
-| [API07: Server Side Request Forgery](http://127.0.0.1:8090/challenges?api=api07) | An image importer requests a local internal training endpoint. |
+| [API07: Server Side Request Forgery](http://127.0.0.1:8090/challenges?api=api07) | The image importer can read the internal HTML portal and retrieve a fictional employee directory as JSON through SSRF. |
 | [API08: Security Misconfiguration](http://127.0.0.1:8090/challenges?api=api08) | An invalid order identifier exposes verbose internal error details. |
 | [API09: Improper Inventory Management](http://127.0.0.1:8090/challenges?api=api09) | An undocumented experimental API version exposes orders without authentication. |
 | [API10: Unsafe Consumption of APIs](http://127.0.0.1:8090/challenges?api=api10) | A supplier-controlled product description executes JavaScript in the storefront after synchronization. |
