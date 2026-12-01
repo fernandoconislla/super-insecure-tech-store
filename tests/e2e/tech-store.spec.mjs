@@ -391,6 +391,48 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(page.locator('.detail-content')).toContainText('Maximum 1 per customer');
   });
 
+
+  test('lab access shows main store and stacked supplier/Swagger cards with working links',async({page})=>{
+    await page.setViewportSize({width:1366,height:900});
+    await page.goto('/');
+    const grid=page.locator('.guide-portal-access');
+    await expect(grid.locator('.guide-card')).toHaveCount(3);
+    await expect(grid.locator('.guide-portal-primary')).toBeVisible();
+    await expect(grid.locator('.guide-portal-supplier')).toBeVisible();
+    await expect(grid.locator('.guide-portal-swagger')).toBeVisible();
+    const store=await grid.locator('.guide-portal-primary').boundingBox();
+    const supplier=await grid.locator('.guide-portal-supplier').boundingBox();
+    const swagger=await grid.locator('.guide-portal-swagger').boundingBox();
+    expect(store.x+store.width).toBeLessThanOrEqual(supplier.x+2);
+    expect(swagger.y).toBeGreaterThanOrEqual(supplier.y+supplier.height-2);
+    expect(Math.abs(store.y-supplier.y)).toBeLessThanOrEqual(3);
+    await expect(grid.locator('.guide-portal-primary .guide-account-alice')).toHaveCount(1);
+    await expect(grid.locator('.guide-portal-swagger a.guide-access-button')).toHaveAttribute('href',/\/api\/docs$/);
+    await page.setViewportSize({width:390,height:844});
+    const mobile=await Promise.all(['.guide-portal-primary','.guide-portal-supplier','.guide-portal-swagger'].map(async selector=>grid.locator(selector).boundingBox()));
+    expect(mobile[1].y).toBeGreaterThan(mobile[0].y);
+    expect(mobile[2].y).toBeGreaterThan(mobile[1].y);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(392);
+  });
+
+  test('admin header retains all management links and contains sign out only in account dropdown',async({page})=>{
+    await login(page,admin);
+    const header=page.locator('.shop-header');
+    await expect(header.locator('.admin-primary-nav')).toBeVisible();
+    for(const label of ['Products','Integrations','Resource Monitor']){
+      await expect(header.getByRole('button',{name:label,exact:true})).toBeVisible();
+    }
+    await expect(header.getByText('ADMINISTRATION',{exact:true})).toHaveCount(0);
+    await expect(header.getByRole('button',{name:'Sign out'})).toHaveCount(0);
+    const accountButton=header.getByRole('button',{name:'Administrator account'});
+    await expect(accountButton).toBeVisible();
+    await accountButton.click();
+    await expect(header.locator('.admin-account-menu .account-dropdown')).toBeVisible();
+    await expect(header.getByRole('button',{name:'Sign out'})).toBeVisible();
+    await header.getByRole('button',{name:'Sign out'}).click();
+    await expect(header.locator('.admin-primary-nav')).toHaveCount(0);
+  });
+
   test('mobile storefront and challenge pages avoid horizontal overflow',async({page})=>{
     await page.setViewportSize({width:390,height:844});
     for(const path of ['/shop','/challenges?api=api01']){
