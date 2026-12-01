@@ -1187,3 +1187,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   object-fit:contain;
   flex-shrink:0;
 }
+
+/* Shared language selector: header placement across welcome, shop and challenges. */
+.welcome-guide .welcome-nav-actions,
+.challenge-page .challenge-header-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.welcome-guide .welcome-nav-actions [data-sits-language-slot],
+.challenge-page .challenge-header-actions [data-sits-language-slot],
+.shop-header .shop-language-slot{
+  display:flex;
+  align-items:center;
+  flex-shrink:0;
+}
+.shop-header .shop-language-slot{margin-left:auto}
+@media(max-width:900px){
+  .shop-header .shop-language-slot{order:2}
+}
+@media(max-width:650px){
+  .welcome-guide .welcome-nav{gap:12px;flex-wrap:wrap}
+  .welcome-guide .welcome-nav-actions{gap:10px;margin-left:auto}
+  .welcome-guide .welcome-nav-actions .welcome-doc-link{font-size:11px}
+  .challenge-page .challenge-header-actions{gap:9px}
+  .shop-header .shop-language-slot{margin-left:auto}
+}
