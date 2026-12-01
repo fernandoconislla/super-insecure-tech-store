@@ -57,6 +57,7 @@ jobs:
               if(config.name!=="super-insecure-tech-store")process.exit(1);
               if(!config.volumes?.tech_store_data || config.volumes.tech_store_data.name!=="tech_store_data")process.exit(1);
               if(!config.services?.["tech-store"]?.volumes?.some(v=>v.source==="tech_store_data"&&v.target==="/data"))process.exit(1);
+              if(config.services?.["tech-store"]?.restart!=="no")process.exit(1);
             })
           '
       - name: Run containers
