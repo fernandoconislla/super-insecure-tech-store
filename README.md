@@ -241,4 +241,6 @@ Super Insecure Tech Store is an intentionally vulnerable educational application
 
 ## License
 
-No `LICENSE` file is currently provided. Do not assume the project is distributed under an open-source license.
+This project is open-source software licensed under the **MIT License**. See the [LICENSE](LICENSE) file for the terms and copyright notice.
+
+Third-party dependencies and externally hosted resources remain subject to their own licensing terms.
