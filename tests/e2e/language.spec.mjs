@@ -17,7 +17,9 @@ test('English remains default; Spanish changes the welcome page, storefront, cha
   await expect(page.getByRole('heading',{name:'Where to connect'})).toBeVisible();
   await choose(page,'es');
   await expect(page.getByRole('heading',{name:'Dónde conectarse'})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Inicia sesión con una cuenta de prueba'})).toBeVisible();
+  await expect(page.getByText('Credenciales de demostración').first()).toBeVisible();
+  await expect(page.locator('.guide-portal-access .guide-card')).toHaveCount(3);
+  await expect(page.locator('.guide-portal-swagger a.guide-access-button')).toHaveAttribute('href',/\/api\/docs$/);
 
   await page.goto('/shop');
   await expect(page.getByRole('heading',{name:'Explora nuestros productos'})).toBeVisible();
