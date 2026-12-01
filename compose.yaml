@@ -1,3 +1,5 @@
+name: super-insecure-tech-store
+
 services:
   tech-store:
     build:
