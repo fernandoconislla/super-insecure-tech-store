@@ -15,7 +15,7 @@ services:
     extra_hosts:
       - 'internal-target:127.0.0.1'
       - 'supplier:127.0.0.1'
-    restart: unless-stopped
+    restart: "no"
     mem_limit: 768m
     cpus: 2.0
     security_opt: ['no-new-privileges:true']
