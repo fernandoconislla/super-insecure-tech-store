@@ -100,7 +100,7 @@ http://10.10.10.10:8090
 http://10.10.10.10:8091/supplier/login
 ```
 
-The default Docker configuration publishes ports **8090–8092** on all host interfaces for multi-VM training. Port **8092** exposes an additional monitoring interface and must remain restricted to the lab network.
+The default Docker configuration publishes only ports **8090** (storefront, admin and integrated Resource Monitor) and **8091** (Meridian Supply). The metrics service remains on container-local loopback port 8092 and is **not accessible from the host**. Sign in as Shop Admin and open **/monitor** to view CPU, RAM and latency.
 
 ---
 
@@ -232,7 +232,7 @@ sudo docker compose ps
 curl -fsS http://127.0.0.1:8090/api/health
 curl -fsS http://127.0.0.1:8090/api/docs -o /dev/null
 curl -fsS http://127.0.0.1:8091/supplier/login -o /dev/null
-curl -fsS http://127.0.0.1:8092/ -o /dev/null
+# Sign in as Shop Admin at http://127.0.0.1:8090/monitor to inspect metrics
 ```
 
 To run the full browser regression, use a **disposable, isolated lab**. The test suite resets lab data and must never be run against a deployment whose current practice data you want to retain:
