@@ -57,5 +57,5 @@ test('XML-escape user-controlled product names rather than breaking SVG attribut
  const svg=svgFor(3111,'Pro <script>x</script> & More Keyboard');
  assert.doesNotMatch(svg,/<script>/);
  assert.match(svg,/&lt;script&gt;/);
- assert.match(svg,/&amp; more/);
+ assert.match(svg,/&amp; More/);
 });
