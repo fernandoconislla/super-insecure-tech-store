@@ -192,6 +192,35 @@ git pull origin main
 docker compose up -d --build --wait
 ```
 
+### Migrating installations with the old Nexora Docker Compose name
+
+The project declares `name: super-insecure-tech-store` in `compose.yaml`, so new installations use the correct branding even if the Git checkout folder has an older name. On a Kali machine previously running with Compose project `nexora-shop`, **stop the old stack first** to release ports 8090–8092:
+
+```bash
+git pull origin main
+docker compose -p nexora-shop down --remove-orphans
+```
+
+The store database is kept in the explicitly named Docker volume `tech_store_data` and survives `down` **without** `--volumes`. The supplier volume is project-scoped: the old `nexora-shop_supplier_data` volume will remain intact, but the new project uses `super-insecure-tech-store_supplier_data`. If you want to retain supplier changes, migrate that volume **before starting** the new stack:
+
+```bash
+# Only if docker volume inspect nexora-shop_supplier_data succeeds:
+docker volume create super-insecure-tech-store_supplier_data
+docker run --rm \
+  -v nexora-shop_supplier_data:/source:ro \
+  -v super-insecure-tech-store_supplier_data:/destination \
+  alpine sh -c 'cp -a /source/. /destination/'
+```
+
+Otherwise, skip the copy and the supplier service initializes its own lab data. Finally:
+
+```bash
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Do not use `docker compose down --volumes` during migration. If `COMPOSE_PROJECT_NAME` or a `-p` argument is set externally, it takes precedence over the Compose file's default project name.
+
 For a **non-destructive-infrastructure, but destructive-to-lab-state** reset, go to the **lab overview** (`/`) and use **Reset Lab Data**. Confirm the reset in the two-button dialog; no additional credentials or typed phrase are required. Anyone able to access this intentionally vulnerable lab can trigger a reset, so keep the deployment on an isolated, trusted network. This resets fictional orders, carts, products, and supplier changes, **overwriting your practice progress**. Close or refresh existing browser tabs afterward. A failed reset across the store and supplier may still require verification or a full volume reset; do not assume cross-service atomicity.
 
 **Troubleshooting quick checks:**
