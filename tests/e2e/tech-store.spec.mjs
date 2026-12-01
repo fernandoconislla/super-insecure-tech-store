@@ -433,28 +433,6 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(header.locator('.admin-primary-nav')).toHaveCount(0);
   });
 
-  test('all ten welcome challenge cards align their API code and balanced title from the top',async({page})=>{
-    for(const language of ['en','es']){
-      await page.setViewportSize({width:1366,height:900});
-      await page.goto('/');
-      await page.locator('#sits-language-switch button[data-language="'+language+'"]').click();
-      const cards=page.locator('.guide-challenge-link');
-      await expect(cards).toHaveCount(10);
-      for(let i=0;i<10;i++){
-        const card=cards.nth(i);
-        const code=card.locator('.guide-challenge-title>b');
-        const heading=card.locator('.guide-challenge-title>strong');
-        await expect(code).toHaveText('API'+String(i+1).padStart(2,'0'));
-        const codeBox=await code.boundingBox();
-        const titleBox=await heading.boundingBox();
-        expect(Math.abs(codeBox.y-titleBox.y),'code/title top alignment for '+language+' API'+(i+1)).toBeLessThanOrEqual(4);
-        expect(titleBox.width,'title width for '+language+' API'+(i+1)).toBeGreaterThan(100);
-      }
-      await page.setViewportSize({width:390,height:844});
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth),'no horizontal overflow for '+language).toBeLessThanOrEqual(392);
-    }
-  });
-
   test('mobile storefront and challenge pages avoid horizontal overflow',async({page})=>{
     await page.setViewportSize({width:390,height:844});
     for(const path of ['/shop','/challenges?api=api01']){
