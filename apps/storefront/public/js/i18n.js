@@ -131,6 +131,61 @@
       button.classList.toggle('selected',selected);
     });
   }
+  // Pair displayed English source nodes with Spanish strings by challenge ID.
+  // This avoids rewriting the TSX source or the HTTP examples shown in <pre>.
+  function registerVisibleText(element,translation) {
+    if(!element||typeof translation!=='string')return;
+    var node=Array.from(element.childNodes).find(function(child){
+      return child.nodeType===3&&Boolean(child.nodeValue&&child.nodeValue.trim());
+    });
+    if(!node)return;
+    var state=originalNodes.get(node);
+    var original=state&&state.output===node.nodeValue?state.original:node.nodeValue;
+    dictionary[original.trim()]=translation;
+  }
+  function registerChallengeTexts(){
+    var data=window.SITS_CHALLENGE_ES;
+    if(!data)return;
+    var keys=['api01','api02','api03','api04','api05','api06','api07','api08','api09','api10'];
+    document.querySelectorAll('.guide-challenge-link').forEach(function(card,i){
+      var item=data[keys[i]];
+      if(!item)return;
+      registerVisibleText(card.querySelector('.guide-challenge-title strong'),item.title);
+      registerVisibleText(card.querySelector('.guide-challenge-description'),item.teaser);
+    });
+    document.querySelectorAll('.challenge-sidebar nav button').forEach(function(button,i){
+      var item=data[keys[i]];
+      if(item)registerVisibleText(button.querySelector('span'),item.title);
+    });
+    document.querySelectorAll('.challenge-mobile-picker > div > button').forEach(function(button,i){
+      var item=data[keys[i]];
+      if(item)registerVisibleText(button,keys[i].toUpperCase()+' · '+item.title);
+    });
+    var detail=document.querySelector('.challenge-detail');
+    if(!detail)return;
+    var id=(detail.querySelector('.challenge-detail-top span')?.textContent||'').toLowerCase().slice(0,5);
+    var content=data[id];
+    if(!content)return;
+    registerVisibleText(detail.querySelector(':scope > h2'),content.title);
+    registerVisibleText(detail.querySelector('.challenge-category strong'),content.subtitle);
+    var sections=detail.querySelectorAll(':scope > section');
+    if(sections.length){
+      var paras=sections[0].querySelectorAll('p');
+      registerVisibleText(paras[0],content.scenario);
+      registerVisibleText(paras[1]?.querySelector('strong'),content.question);
+    }
+    detail.querySelectorAll('.challenge-solution-steps > li').forEach(function(li,i){
+      var step=content.steps[i];
+      if(!step)return;
+      registerVisibleText(li.querySelector('h5'),step[0]);
+      registerVisibleText(li.querySelector(':scope > p:not(.challenge-expected)'),step[1]);
+      registerVisibleText(li.querySelector('p.challenge-expected'),step[2]);
+    });
+    var concluding=detail.querySelectorAll('.challenge-solution > p:not(.challenge-disclaimer)');
+    registerVisibleText(concluding[0],content.root);
+    registerVisibleText(concluding[1],content.fix);
+    registerVisibleText(concluding[2],content.after);
+  }
   function refresh(){
     if(working)return;
     working=true;
@@ -138,6 +193,7 @@
       current=storedLanguage();
       document.documentElement.lang=current;
       ensureSelector();
+      registerChallengeTexts();
       translateElement(document.body);
       updateSelector();
     } finally {working=false;}
