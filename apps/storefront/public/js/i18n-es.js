@@ -49,7 +49,7 @@ window.SITS_ES=Object.assign(window.SITS_ES||{}, {
   "Use your browser’s developer tools or an HTTP client to inspect API requests.":"Utiliza las herramientas de desarrollo del navegador o un cliente HTTP para examinar las solicitudes a la API.",
   "Browser DevTools":"Herramientas de desarrollo",
   "Swagger API Docs ↗":"Documentación Swagger ↗",
-  "05 / SECURITY CHALLENGES":"05 / DESAFÍOS DE SEGURIDAD",
+  "04 / SECURITY CHALLENGES":"04 / DESAFÍOS DE SEGURIDAD",
   "Explore the Security Challenges":"Explora los desafíos de seguridad",
   "Ten hands-on scenarios to explore API requests, understand their behavior and learn how security flaws affect real shopping workflows.":"Diez escenarios prácticos para examinar solicitudes de API, comprender su comportamiento y descubrir cómo afectan las fallas de seguridad a los procesos de compra.",
   "Browse all challenges":"Explorar todos los desafíos",
