@@ -12,21 +12,20 @@ The lab simulates an online store with customer authentication, products, shoppi
 
 ## Requirements
 
-**Kali Linux** is recommended as the testing workstation. The lab also runs on other Linux distributions and on Windows with Docker Desktop.
+**Kali Linux** is recommended as the testing workstation. The lab also runs on other Linux distributions.
 
 Install or enable:
 
 - **Git**
-- **Docker Engine** (or Docker Desktop on Windows)
+- **Docker Engine**
 - **Docker Compose v2** (the `docker compose` command)
 - An isolated lab environment with ports **8090–8092** available
 
-For Linux, follow the official [Docker Engine](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/) installation instructions. For Windows, install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with Linux containers enabled.
+Follow the official [Docker Engine](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/) installation instructions.
 
 Verify the installation:
 
 ```bash
-git --version
 docker --version
 docker compose version
 docker info
@@ -49,8 +48,6 @@ cd super-insecure-tech-store
 
 ### 2. Build the lab
 
-On Linux or Kali Linux:
-
 ```bash
 sudo docker compose build
 ```
@@ -65,26 +62,6 @@ sudo docker compose ps
 ```
 
 A successful startup shows one healthy Compose service named `tech-store`.
-
-On Windows, run the equivalent commands from PowerShell **without `sudo`**:
-
-```powershell
-git clone https://github.com/fernandoconislla/super-insecure-tech-store.git
-cd super-insecure-tech-store
-docker compose up -d --build --wait
-docker compose ps
-```
-
-### 4. Update an existing installation
-
-From the project directory:
-
-```bash
-git pull origin main
-sudo docker compose up -d --build --wait
-```
-
-This preserves the existing named data volumes. If an older installation uses a different Compose project name, stop that old project before starting the renamed stack to avoid port conflicts. Do **not** delete its volumes if you need to preserve practice data.
 
 ---
 
@@ -277,13 +254,6 @@ The default configuration binds ports 8090–8092 to all network interfaces for 
 sudo env TECH_STORE_BIND_ADDRESS=127.0.0.1 docker compose up -d --build --wait
 ```
 
-On Windows PowerShell:
-
-```powershell
-$env:TECH_STORE_BIND_ADDRESS = "127.0.0.1"
-docker compose up -d --build --wait
-```
-
 A loopback-only deployment cannot be accessed directly from another VM through the host's network IP.
 
 ---
@@ -296,7 +266,6 @@ A loopback-only deployment cannot be accessed directly from another VM through t
 - [Seed database](database/)
 - [Automated HTTP scenario tests](scripts/smoke.mjs)
 - [Browser tests](tests/e2e/tech-store.spec.mjs)
-- [GitHub Actions validation workflow](.github/workflows/validate.yml)
 
 Developers running tests outside Docker need **Node.js 22.13+** and npm:
 
@@ -307,7 +276,7 @@ npm run build -w @tech-store/storefront
 npm run test:data
 ```
 
-**Warning:** `node scripts/smoke.mjs` and the Playwright browser suite modify or reset test data. Run them only against a disposable, isolated installation. The automated GitHub Actions workflow uses its own disposable environment.
+**Warning:** `node scripts/smoke.mjs` and the Playwright browser suite modify or reset test data. Run them only against a disposable, isolated installation.
 
 ---
 
