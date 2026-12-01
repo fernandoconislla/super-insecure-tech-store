@@ -16,6 +16,7 @@ window.SITS_ES=Object.assign(window.SITS_ES||{}, {
   "Admin Monitor":"Monitor administrativo",
   "Three interfaces. One controlled training environment.":"Tres interfaces. Un entorno de prácticas controlado.",
   "01 / LAB ACCESS":"01 / ACCESO AL LABORATORIO",
+  "MAIN PORTAL":"PORTAL PRINCIPAL",
   "Where to connect":"Dónde conectarse",
   "Open the storefront or supplier portal. CPU, RAM and latency monitoring is available to administrators inside Super Insecure Tech Store.":"Abre la tienda o el portal del proveedor. Los administradores pueden supervisar el uso de CPU, RAM y latencia desde Super Insecure Tech Store.",
   "PORT":"PUERTO",
