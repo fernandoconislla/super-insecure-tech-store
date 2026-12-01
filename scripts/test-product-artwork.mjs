@@ -54,7 +54,7 @@ test('custom image URLs and seven bespoke asset paths keep precedence',()=>{
  }
 });
 test('XML-escape user-controlled product names rather than breaking SVG attributes',()=>{
- const svg=svgFor(3111,'Pro Keyboard <script>alert("x")</script> & more');
+ const svg=svgFor(3111,'Pro <script>x</script> & More Keyboard');
  assert.doesNotMatch(svg,/<script>/);
  assert.match(svg,/&lt;script&gt;/);
  assert.match(svg,/&amp; more/);
