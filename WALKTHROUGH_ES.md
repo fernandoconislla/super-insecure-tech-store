@@ -1000,7 +1000,7 @@ POST /api/v1/products/1000/image/import HTTP/1.1
 Authorization: Bearer <ADMIN_TOKEN>
 Content-Type: application/json
 
-{"url":"http://127.0.0.1:80/"}
+{"url":"http://127.0.0.1:8092/"}
 ```
 
 **Respuesta**
@@ -1025,7 +1025,7 @@ POST /api/v1/products/1000/image/import HTTP/1.1
 Authorization: Bearer <ADMIN_TOKEN>
 Content-Type: application/json
 
-{"url":"http://127.0.0.1:80/staff"}
+{"url":"http://127.0.0.1:8092/staff"}
 ```
 
 **Respuesta**
@@ -1041,7 +1041,7 @@ Content-Type: application/json
 
 ##### Paso 4. Confirmar el acceso del servidor a un recurso interno
 
-Compara la URL interna solicitada con los puertos visibles desde el host. El destino escucha en el puerto 80 del loopback del contenedor y no está expuesto como ruta pública directa; el backend lo solicita en nombre del navegador.
+Compara la URL interna solicitada con los puertos visibles desde el host. El destino escucha en el puerto 8092 del loopback del contenedor y no está expuesto como ruta pública directa; el backend lo solicita en nombre del navegador.
 
 **Petición**
 
@@ -1071,7 +1071,7 @@ Permite únicamente orígenes de imágenes aprobados, bloquea destinos loopback,
 
 #### Verificación después de la corrección
 
-POST /api/v1/products/1000/image/import con http://127.0.0.1:80/ o http://127.0.0.1:80/staff debe rechazar el destino. La vista previa no debe contener HTML interno ni JSON de empleados.
+POST /api/v1/products/1000/image/import con http://127.0.0.1:8092/ o http://127.0.0.1:8092/staff debe rechazar el destino. La vista previa no debe contener HTML interno ni JSON de empleados.
 
 Las instrucciones se basan en las pruebas HTTP del repositorio y en los datos iniciales del laboratorio. Ejecuta las pruebas únicamente en un entorno aislado; puedes restaurar los datos mediante Restablecer datos del laboratorio.
 
