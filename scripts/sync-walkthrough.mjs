@@ -100,7 +100,7 @@ const lines = [
   '',
   'OWASP API SECURITY TOP 10:2023',
   '',
-  'Select a challenge, investigate its objective and reveal the technical walkthrough when needed.',
+  'Select a challenge, investigate the scenario and reveal the technical walkthrough when needed.',
   '',
 ];
 const fence = String.fromCharCode(96, 96, 96);
@@ -123,7 +123,7 @@ for (let i = 0; i < challenges.length; i++) {
     scenario, '',
     '**' + question + '**', '',
     '### Technical walkthrough', '',
-    'Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.', '',
+    'Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.', '',
     '#### Step-by-step exploitation', '',
   );
   for (const step of solution.steps) {
