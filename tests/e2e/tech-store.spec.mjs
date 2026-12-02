@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 
-const base=process.env.TECH_STORE_BASE??'http://127.0.0.1:809290';
-const supplier=process.env.TECH_STORE_SUPPLIER??'http://127.0.0.1:809291';
+const base=process.env.TECH_STORE_BASE??'http://127.0.0.1:8090';
+const supplier=process.env.TECH_STORE_SUPPLIER??'http://127.0.0.1:8091';
 const alice={email:'alice@tech-store.com',password:'AliceDemo!2026'};
 const admin={email:'admin@tech-store.com',password:'AdminDemo!2026'};
 
@@ -194,7 +194,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     const token=await bearer(request,admin);
     const result=await request.post(base+'/api/v1/products/1100/image/import',{
       headers:{Authorization:'Bearer '+token},
-      data:{url:'http://127.0.0.1:809291/'}
+      data:{url:'http://127.0.0.1:8091/'}
     });
     expect(result.status(),await result.text()).toBe(200);
     expect(await result.json()).toEqual({
@@ -205,7 +205,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     });
     const invalid=await request.post(base+'/api/v1/products/1100/image/import',{
       headers:{Authorization:'Bearer '+token},
-      data:{url:'http://127.0.0.1:809291/no-such-path'}
+      data:{url:'http://127.0.0.1:8091/no-such-path'}
     });
     expect(invalid.status(),await invalid.text()).toBe(200);
     expect((await invalid.json()).upstream_status).toBe(404);
