@@ -2,7 +2,7 @@
 
 OWASP API SECURITY TOP 10:2023
 
-Select a challenge, investigate its objective and reveal the technical walkthrough when needed.
+Select a challenge, investigate the scenario and reveal the technical walkthrough when needed.
 
 ## API01:2023 — Broken Object Level Authorization
 
@@ -12,13 +12,13 @@ Challenge 1 of 10
 
 ### Challenge Objective
 
-The store allows customers to view their order history and purchase details.
+Customers can view their order history and purchase details.
 
 **Is it possible to access orders belonging to other customers without authorization?**
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -186,7 +186,7 @@ The development team incorrectly validates JWTs in GET /api/v1/orders, the endpo
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -378,7 +378,7 @@ Alice is checking out in Super Insecure Tech Store. Although the store defines p
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -550,13 +550,13 @@ Challenge 4 of 10
 
 ### Challenge Objective
 
-The store lets customers search its product catalog.
+Customers can search the store's product catalog.
 
 **Is it possible to cause excessive resource consumption through the product search feature?**
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -674,7 +674,7 @@ Only administrators are supposed to manage store product inventory.
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -785,13 +785,13 @@ Challenge 6 of 10
 
 ### Challenge Objective
 
-The store offers a limited-edition product restricted to one unit per customer.
+The store offers a limited-edition product with a limit of one unit per customer.
 
 **Is it possible to purchase more units than the permitted limit?**
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -961,7 +961,7 @@ The store allows administrators to import product images from external URLs.
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -1091,7 +1091,7 @@ The store lets customers view their order details.
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -1200,13 +1200,13 @@ Challenge 9 of 10
 
 ### Challenge Objective
 
-The store provides a documented API for customers to access their orders.
+The store provides a documented API that customers use to access their orders.
 
 **Is it possible to discover a hidden endpoint that exposes orders without authentication?**
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
@@ -1316,7 +1316,7 @@ The store imports product updates from its external supplier, Meridian Supply.
 
 ### Technical walkthrough
 
-Reveal the complete lab procedure: HTTP requests, API responses, expected results, root cause and remediation.
+Reveal the full lab procedure, including HTTP requests, API responses, expected results, root cause and remediation.
 
 #### Step-by-step exploitation
 
