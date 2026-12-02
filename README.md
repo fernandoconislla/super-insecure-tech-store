@@ -197,7 +197,7 @@ Can this feature be used to access an internal service?
 
 Customers can retrieve their purchase details using order identifiers.
 
-Can a malformed request trigger an error that reveals internal application information?
+Can a request trigger an error that reveals internal application information?
 
 ---
 
