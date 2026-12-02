@@ -501,7 +501,8 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     expect(store.x+store.width).toBeLessThanOrEqual(supplier.x+2);
     expect(swagger.y).toBeGreaterThanOrEqual(supplier.y+supplier.height-2);
     expect(Math.abs(store.y-supplier.y)).toBeLessThanOrEqual(3);
-    await expect(grid.locator('.guide-portal-primary .guide-account-alice')).toHaveCount(1);
+    await expect(grid.locator('.guide-portal-primary .guide-account')).toHaveCount(3);
+    await expect(grid.locator('.guide-portal-primary .guide-account-alice')).toHaveCount(0);
     await expect(grid.locator('.guide-portal-swagger a.guide-access-button')).toHaveAttribute('href',/\/api\/docs$/);
     await page.setViewportSize({width:390,height:844});
     const mobile=await Promise.all(['.guide-portal-primary','.guide-portal-supplier','.guide-portal-swagger'].map(async selector=>grid.locator(selector).boundingBox()));
