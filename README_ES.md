@@ -100,7 +100,7 @@ http://10.10.10.10:8090
 http://10.10.10.10:8091/supplier/login
 ```
 
-La configuración predeterminada de Docker publica únicamente los puertos **8090** (tienda, administración y monitor de recursos integrado) y **8091** (Meridian Supply). El servicio de métricas permanece en el puerto de loopback interno del contenedor 8092 y **no es accesible desde el equipo anfitrión**. Inicia sesión como Shop Admin y abre **/monitor** para consultar el uso de CPU, RAM y la latencia.
+La configuración predeterminada de Docker expone el puerto **8090** para Super Insecure Tech Store y el puerto **8091** para Meridian Supply. El monitor de recursos está disponible para los administradores en **/monitor**.
 
 ---
 
