@@ -29,5 +29,5 @@ try{
  console.log('RSS before/after:',before.ram,'/',after.ram,'MB');
  console.log('Monitor latency before/after:',before.latency,'/',after.latency,'ms');
  console.log('Response-size ratio:',(expanded[0].bytes/baseline.bytes).toFixed(1)+'x');
- console.log('Impact on latency and CPU varies by computer. Compare live monitor charts during testing.');
+ console.log('Latency and CPU impact vary by host. Compare the live monitor charts during testing.');
 }catch(e){console.error('API4 test failed:',e);process.exitCode=1}
