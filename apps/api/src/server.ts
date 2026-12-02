@@ -108,7 +108,7 @@ app.get('/api/v1/admin/monitor/metrics',async c=>{
  if(!a)return c.json({error:'Unauthorized'},401);
  if(a.role!=='admin')return c.json({error:'Forbidden'},403);
  try{
-  const response=await fetch('http://127.0.0.1:8092/metrics',{signal:AbortSignal.timeout(2500)});
+  const response=await fetch('http://127.0.0.1:8093/metrics',{signal:AbortSignal.timeout(2500)});
   if(!response.ok)throw Error('Monitor unavailable');
   const metrics=await response.json();
   return c.json(metrics);
