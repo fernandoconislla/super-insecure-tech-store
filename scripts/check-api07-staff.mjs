@@ -40,4 +40,4 @@ assert.deepEqual(directory.employees.map(e=>e.email),[
  'olivia.bennett@tech-store.com','ethan.brooks@tech-store.com'
 ]);
 assert.ok(directory.employees.every(e=>e.id&&e.department));
-console.log('API07 SSRF: internal HTML portal and four North American fictional employees returned as JSON');
+console.log('API07 SSRF: internal HTML portal reached; staff directory with four fictional employees returned as JSON');
