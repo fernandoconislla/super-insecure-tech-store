@@ -1270,6 +1270,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .shop-header .nav-cart-button svg{margin-right:0}
 .shop-header .nav-cart-count{min-width:10px;text-align:center}
 .shop-header .account-nav-name{max-width:95px;overflow:hidden;text-overflow:ellipsis}
+/* Override the generic header span accent: account identity and chevron use white navigation text. */
+.shop-header .account-menu>button .account-nav-name,
+.shop-header .account-menu>button .account-nav-chevron{color:#f4faff}
 .shop-header .account-nav-chevron{font-size:12px}
 .shop-header .shop-language-slot{margin-left:0}
 .shop-header .visually-hidden{
