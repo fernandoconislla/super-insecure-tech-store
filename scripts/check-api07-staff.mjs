@@ -23,11 +23,11 @@ async function importUrl(url){
  return body.preview;
 }
 
-const homepage=await importUrl('http://127.0.0.1:80/');
+const homepage=await importUrl('http://127.0.0.1:8092/');
 assert.match(homepage,/Super Insecure Tech Store Internal Portal/);
 assert.match(homepage,/href="\/staff"/);
 
-const preview=await importUrl('http://127.0.0.1:80/staff');
+const preview=await importUrl('http://127.0.0.1:8092/staff');
 const directory=JSON.parse(preview);
 assert.equal(directory.organization,'Super Insecure Tech Store');
 assert.equal(directory.department,'Internal Operations');
