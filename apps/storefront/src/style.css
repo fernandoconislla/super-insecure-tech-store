@@ -1334,11 +1334,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   width:25px;height:25px;color:var(--nx-green);margin-left:auto;
 }
 .welcome-guide .guide-portal-swagger .guide-portal-tags{width:100%}
-.welcome-guide .guide-account-alice>strong{color:#0874ac}
-.welcome-guide .guide-account-alice .guide-fields>div{
-  background:#eaf7ff;
-  border-color:#bce1f5;
-}
 @media(max-width:800px){
   .welcome-guide .guide-portal-access.guide-portal-credentials{grid-template-columns:minmax(0,1fr)}
   .welcome-guide .guide-portal-side{grid-template-rows:auto;gap:14px}
