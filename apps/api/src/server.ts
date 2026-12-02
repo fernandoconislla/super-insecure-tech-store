@@ -94,7 +94,7 @@ app.post('/api/v1/products/:id/image/import',async c=>{
  if(!db.prepare('SELECT id FROM products WHERE id=?').get(id))return c.json({error:'Product not found'},404);
  const body=await parseBody(c);if(!body||typeof body.url!=='string')return c.json({error:'Invalid image URL'},422);
  try{const result=await api7ImportImage(body.url);if(result.status===200&&result.image_saved)db.prepare('UPDATE products SET image_path=?,updated_at=? WHERE id=?').run(body.url,new Date().toISOString(),id);return c.json(result,result.status as any)}
- catch{return c.json({error:'Upstream image fetch failed'},502)}
+ catch(error){const timedOut=error instanceof Error&&error.name==='TimeoutError';return c.json({error:timedOut?'Upstream image request timed out':'Upstream image connection failed'},502)}
 });
 const supplierFeed=async():Promise<SupplierProduct[]>=>{
  const response=await fetch('http://supplier:8091/supplier/feed/products',{signal:AbortSignal.timeout(5000)});
