@@ -15,11 +15,11 @@ test('Swagger reset contract matches public boolean confirmation',()=>{
 
 test('Swagger lists live legitimate cart and customer API operations',()=>{
  const expected={
-  '/api/v1/account':['get'],
-  '/api/v1/account/profile':['get'],
-  '/api/v1/account/payment-methods':['get'],
-  '/api/v1/account/orders/{id}/payment':['get','post'],
-  '/api/v1/account/limited-purchases':['get'],
+  '/api/v1/me':['get'],
+  '/api/v1/me/profile':['get'],
+  '/api/v1/payment-methods':['get'],
+  '/api/v1/orders/{id}/payment':['get','post'],
+  '/api/v1/limited-purchases':['get'],
   '/api/v1/orders':['get'],
   '/api/v1/orders/{id}':['get'],
   '/api/v1/cart':['get'],
@@ -42,5 +42,5 @@ test('Swagger lists live legitimate cart and customer API operations',()=>{
   for(const verb of verbs)assert.ok(verb in openApiSpec.paths[path],'Missing '+verb.toUpperCase()+' '+path);
  }
  assert.ok(!('/api/v2/orders-test' in openApiSpec.paths),'API09 discovery route must remain undocumented');
- assert.ok(!('/api/v1/account/orders' in openApiSpec.paths),'Removed legacy orders route must stay undocumented');
+ assert.ok(!('/api/v1/me/orders' in openApiSpec.paths),'Removed legacy orders route must stay undocumented');
 });
