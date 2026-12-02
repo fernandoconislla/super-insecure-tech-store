@@ -42,5 +42,7 @@ test('Swagger lists live legitimate cart and customer API operations',()=>{
   for(const verb of verbs)assert.ok(verb in openApiSpec.paths[path],'Missing '+verb.toUpperCase()+' '+path);
  }
  assert.ok(!('/api/v2/orders-test' in openApiSpec.paths),'API09 discovery route must remain undocumented');
- assert.ok(!('/api/v1/me/orders' in openApiSpec.paths),'Removed legacy orders route must stay undocumented');
+ for(const obsolete of ['/api/v1/account','/api/v1/account/profile','/api/v1/account/payment-methods','/api/v1/account/limited-purchases','/api/v1/account/orders','/api/v1/account/orders/{id}/payment']){
+  assert.ok(!(obsolete in openApiSpec.paths),'Obsolete route must stay undocumented: '+obsolete);
+ }
 });
