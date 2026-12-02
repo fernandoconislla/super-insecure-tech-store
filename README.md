@@ -14,9 +14,9 @@ It simulates an online store with authentication, product search, shopping carts
 
 ## Requirements
 
-Using **Kali Linux** as the working machine is recommended.
+**Kali Linux** is the recommended environment for running the lab.
 
-Install Docker Engine and confirm that the **Docker Compose v2 plugin** is available. Install the Compose v2 package or plugin for your Kali Linux release if the final command reports that Compose is unavailable:
+Install Docker Engine and verify that the **Docker Compose v2 plugin** is available. If the last command reports that Compose is unavailable, install the Compose v2 package or plugin for your Kali Linux release:
 
 ```bash
 sudo apt update
@@ -42,7 +42,7 @@ cd super-insecure-tech-store
 sudo docker compose build
 ```
 
-This command builds the Docker image. Use `sudo docker compose build --no-cache` if a clean rebuild is required.
+This builds the Docker image. Use `sudo docker compose build --no-cache` if a clean rebuild is required.
 
 ### 3. Start the application
 
@@ -50,7 +50,7 @@ This command builds the Docker image. Use `sudo docker compose build --no-cache`
 sudo docker compose up
 ```
 
-This command starts the lab and shows the logs in the terminal. Press `Ctrl+C` to stop it.
+This starts the lab and displays its logs in the terminal. Press `Ctrl+C` to stop it.
 
 ### 4. Stop or reset the lab
 
@@ -85,7 +85,7 @@ From the machine running Docker:
 
 The administrator interface and Resource Monitor are available from the store after signing in as **Shop Admin**.
 
-From another machine on the **isolated lab network**, use the IP address of the device running Docker.
+To access the lab from another machine on the **isolated lab network**, use the IP address of the Docker host.
 
 To identify that address:
 
@@ -106,7 +106,7 @@ The default Docker configuration publishes only ports **8090** (storefront, admi
 
 ## Initial Credentials
 
-The lab uses fictional accounts and payment information.
+The lab uses fictional accounts and payment details.
 
 | Account | Username / email | Password |
 | --- | --- | --- |
@@ -125,9 +125,9 @@ Meridian Supply has its own login, separate from the store accounts.
 
 ### Lab 1 — Access to another customer's order
 
-The application allows customers to review their own orders and purchase details.
+Customers can review their own orders and purchase details.
 
-Would it be possible to access an order belonging to another customer?
+Can an order belonging to another customer be accessed?
 
 ---
 
@@ -135,9 +135,9 @@ Would it be possible to access an order belonging to another customer?
 
 ### Lab 2 — Customer impersonation through a JWT
 
-The application uses JWTs to identify customers accessing their order history.
+The application uses JWTs to identify customers when they access their order history.
 
-Would it be possible to impersonate another customer by modifying a JWT?
+Can a modified JWT be used to impersonate another customer?
 
 ---
 
@@ -145,9 +145,9 @@ Would it be possible to impersonate another customer by modifying a JWT?
 
 ### Lab 3 — Product price manipulation during checkout
 
-Customers purchase products at the prices established by the store.
+Customers purchase products at the prices set by the store.
 
-Would it be possible to change the price of a product during checkout?
+Can a product's price be changed during checkout?
 
 ---
 
@@ -157,7 +157,7 @@ Would it be possible to change the price of a product during checkout?
 
 The application provides a product catalog with search and pagination.
 
-Would it be possible to cause excessive resource consumption through product searches?
+Can product searches cause excessive resource consumption?
 
 ---
 
@@ -167,7 +167,7 @@ Would it be possible to cause excessive resource consumption through product sea
 
 Only administrators are supposed to modify product inventory.
 
-Would it be possible for a regular customer to change a product's stock?
+Can a regular customer change a product's stock?
 
 ---
 
@@ -177,7 +177,7 @@ Would it be possible for a regular customer to change a product's stock?
 
 The store limits purchases of a special-edition product to one unit per customer.
 
-Would it be possible to purchase more units than the permitted limit?
+Can a customer purchase more units than the permitted limit?
 
 ---
 
@@ -187,7 +187,7 @@ Would it be possible to purchase more units than the permitted limit?
 
 Administrators can import product images from external URLs.
 
-Would it be possible to use this feature to access an internal service?
+Can this feature be used to access an internal service?
 
 ---
 
@@ -197,7 +197,7 @@ Would it be possible to use this feature to access an internal service?
 
 Customers can retrieve their purchase details using order identifiers.
 
-Would it be possible to trigger an error that reveals internal application information?
+Can a malformed request trigger an error that reveals internal application information?
 
 ---
 
@@ -207,7 +207,7 @@ Would it be possible to trigger an error that reveals internal application infor
 
 The store provides a documented API for customers to consult their orders.
 
-Would it be possible to discover an undocumented endpoint that exposes orders without authentication?
+Can an undocumented endpoint expose orders without authentication?
 
 ---
 
@@ -217,7 +217,7 @@ Would it be possible to discover an undocumented endpoint that exposes orders wi
 
 The store receives product updates from its external supplier, Meridian Supply.
 
-Would it be possible to execute malicious JavaScript in the store through supplier-controlled content?
+Can supplier-controlled content execute malicious JavaScript in the store?
 
 ---
 
@@ -225,7 +225,7 @@ Would it be possible to execute malicious JavaScript in the store through suppli
 
 A GitHub Actions workflow in `.github/workflows/validate.yml` validates each push to `main` and every pull request. It builds both applications, runs SQLite fixtures, launches the single Docker container, checks ports and API scenarios, validates data persistence and executes Playwright browser regression tests.
 
-To check the application locally, after starting Docker:
+To check the application locally after starting Docker:
 
 ```bash
 sudo docker compose ps
@@ -243,7 +243,7 @@ npx playwright install chromium
 TECH_STORE_E2E_ALLOW_RESET=YES npm run test:e2e
 ```
 
-The canonical English walkthrough is `WALKTHROUGH.md`. It is generated directly from the in-app challenge definitions, not maintained as a second independent document. Check that it matches with:
+The canonical English walkthrough is `WALKTHROUGH.md`. It is generated from the in-app challenge definitions rather than maintained as a separate document. Check that it matches with:
 
 ```bash
 node scripts/sync-walkthrough.mjs --check
