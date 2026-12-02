@@ -135,6 +135,31 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(arrow).toHaveCSS('color','rgb(244, 250, 255)');
   });
 
+  test('product reads send the active JWT for signed-in customers and remain public for guests',async({page})=>{
+    const observed=[];
+    page.on('request',request=>{
+      const uri=new URL(request.url());
+      if(request.method()==='GET'&&/^\/api\/v1\/products(?:\/|$)/.test(uri.pathname)){
+        observed.push({path:uri.pathname,authorization:request.headers()['authorization']??null});
+      }
+    });
+    await page.goto('/shop');
+    await expect(page.locator('article.product').first()).toBeVisible();
+    expect(observed.some(entry=>entry.path==='/api/v1/products'&&entry.authorization===null)).toBe(true);
+    observed.length=0;
+    await login(page);
+    await expect(page.getByRole('button',{name:/Alice/})).toBeVisible();
+    const currentToken=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('tech-store-tab-auth-v1')??'null')?.token);
+    expect(currentToken).toBeTruthy();
+    await page.goto('/shop');
+    await expect(page.locator('article.product').first()).toBeVisible();
+    expect(observed.some(entry=>entry.path==='/api/v1/products'&&entry.authorization==='Bearer '+currentToken)).toBe(true);
+    observed.length=0;
+    await page.goto('/products/1100');
+    await expect(page.getByRole('heading',{name:'Laptop'})).toBeVisible();
+    expect(observed.some(entry=>entry.path==='/api/v1/products/1100'&&entry.authorization==='Bearer '+currentToken)).toBe(true);
+  });
+
   test('authenticated customer cart and payment methods work after refresh',async({page})=>{
     await login(page);
     // The guest navbar also contains Cart: wait for the authenticated identity
