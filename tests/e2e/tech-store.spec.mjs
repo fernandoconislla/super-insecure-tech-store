@@ -190,6 +190,27 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(footer).not.toContainText('Demo storefront');
   });
 
+  test('API07 shows internal supplier redirect instead of returning a generic 502',async({request})=>{
+    const token=await bearer(request,admin);
+    const result=await request.post(base+'/api/v1/products/1100/image/import',{
+      headers:{Authorization:'Bearer '+token},
+      data:{url:'http://127.0.0.1:8091/'}
+    });
+    expect(result.status(),await result.text()).toBe(200);
+    expect(await result.json()).toEqual({
+      status:200,
+      upstream_status:302,
+      preview:'Redirect to /supplier/login',
+      image_saved:false
+    });
+    const invalid=await request.post(base+'/api/v1/products/1100/image/import',{
+      headers:{Authorization:'Bearer '+token},
+      data:{url:'http://127.0.0.1:8091/no-such-path'}
+    });
+    expect(invalid.status(),await invalid.text()).toBe(200);
+    expect((await invalid.json()).upstream_status).toBe(404);
+  });
+
   test('limited-edition API rejection appears beside the affected Add to cart button',async({page})=>{
     await login(page);
     await expect(page.getByRole('button',{name:/Alice/})).toBeVisible();
