@@ -126,6 +126,15 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(page.locator('.order-card').first()).toBeVisible();
   });
 
+  test('customer account name and arrow are white on navy header',async({page})=>{
+    await login(page);
+    const name=page.locator('.shop-header .account-nav-name');
+    const arrow=page.locator('.shop-header .account-nav-chevron');
+    await expect(name).toHaveText('Alice');
+    await expect(name).toHaveCSS('color','rgb(244, 250, 255)');
+    await expect(arrow).toHaveCSS('color','rgb(244, 250, 255)');
+  });
+
   test('authenticated customer cart and payment methods work after refresh',async({page})=>{
     await login(page);
     // The guest navbar also contains Cart: wait for the authenticated identity
