@@ -54,7 +54,7 @@ Content-Type: application/json
 }
 ```
 
-**Expected result:** Alice receives a valid JWT. Her user.id is 101. The displayed token is a placeholder because its value is generated dynamically.
+**Expected result:** Alice receives a valid JWT. Her user.id is 101. The token shown is a placeholder; its actual value is generated dynamically.
 
 ##### Step 2. List Alice's orders
 
@@ -82,11 +82,11 @@ Authorization: Bearer <ALICE_TOKEN>
 }
 ```
 
-**Expected result:** With the initial lab data, Alice's order history contains order 5001.
+**Expected result:** In the initial lab data, Alice's order history contains order 5001.
 
 ##### Step 3. View the details of your own order
 
-Open order 5001 from Alice's order history to establish the legitimate behavior of the order-detail endpoint.
+Open order 5001 from Alice's order history to see how the order-detail endpoint normally behaves.
 
 **Request**
 
@@ -118,7 +118,7 @@ Authorization: Bearer <ALICE_TOKEN>
 }
 ```
 
-**Expected result:** Order 5001 belongs to customer 101, matching the authenticated user.
+**Expected result:** Order 5001 belongs to customer 101, the currently authenticated user.
 
 ##### Step 4. Access another customer's order
 
@@ -154,11 +154,11 @@ Authorization: Bearer <ALICE_TOKEN>
 }
 ```
 
-**Expected result:** Order 5002 belongs to customer 102, but the server returns its details to user 101. This demonstrates BOLA.
+**Expected result:** Order 5002 belongs to customer 102, but the server returns its details to user 101. This confirms the BOLA vulnerability.
 
 #### Root cause
 
-The server authenticates the caller when returning order details, but the database lookup uses only the order id and fails to compare it with the authenticated user's customer_id.
+The server authenticates the caller but looks up orders by ID alone, without checking the authenticated user's customer_id.
 
 #### Remediation
 
@@ -192,7 +192,7 @@ Reveal the complete lab procedure: HTTP requests, API responses, expected result
 
 ##### Step 1. Obtain Alice's JWT
 
-Sign in with Alice's demo credentials and keep the real JWT returned in access_token. The illustrative tokens in Step 3 are not substitutes for the newly issued token.
+Sign in with Alice's demo credentials and save the actual JWT returned in access_token. The example tokens in Step 3 cannot replace the token issued during your session.
 
 **Request**
 
@@ -226,7 +226,7 @@ Content-Type: application/json
 
 ##### Step 2. Read the legitimate order history
 
-With Alice's JWT unchanged, query the orders endpoint used by the storefront.
+Use Alice's unchanged JWT to query the orders endpoint used by the storefront.
 
 **Request**
 
@@ -384,7 +384,7 @@ Reveal the complete lab procedure: HTTP requests, API responses, expected result
 
 ##### Step 1. Inspect Alice's cart
 
-Sign in as Alice and inspect her shopping cart. In the initial lab state, it contains one USB-C Hub (product 1001) priced at USD 39.00. The response shows the complete cart object in the initial state.
+Sign in as Alice and inspect her shopping cart. After a reset, the cart contains one USB-C Hub (product 1001), priced at USD 39.00. The response shows the cart as it appears immediately after a reset.
 
 **Request**
 
@@ -439,7 +439,7 @@ Content-Type: application/json
 }
 ```
 
-**Expected result:** The legitimate request specifies only product and quantity; the client should not be authorized to set the price. The purchase is not confirmed until the request is sent.
+**Expected result:** The legitimate request includes only the product and quantity; the client must not be allowed to set the price. The purchase is confirmed only when the request is sent.
 
 ##### Step 3. Tamper with the price during checkout
 
@@ -492,7 +492,7 @@ Content-Type: application/json
 
 ##### Step 4. Verify the stored order
 
-Retrieve the confirmed order using the order_id from the previous step. The creation date is dynamic; <CREATED_AT> represents the ISO 8601 value returned by the server. Order and line-item IDs can vary if purchases already exist in the database.
+Retrieve the confirmed order using the order_id from the previous step. The creation date varies; <CREATED_AT> stands for the ISO 8601 timestamp returned by the server. Order and line-item IDs can vary if purchases already exist in the database.
 
 **Request**
 
@@ -610,7 +610,7 @@ Content-Type: application/json
 
 ##### Step 3. Increase the allowed response size
 
-Change only the pagination limit in the same request from 10 to 1000; do not simultaneously increase concurrency. Compare results to the baseline.
+Change only the pagination limit from 10 to 1000; keep concurrency unchanged. Compare results to the baseline.
 
 **Request**
 
@@ -627,7 +627,7 @@ Content-Type: application/json
 {"status":200,"total":40000,"limit":1000,"offset":0,"has_more":true,"diagnostics":{"latency_ms":5}}
 ```
 
-**Expected result:** HTTP 200 with 1000 product records. The excerpt omits products and shows an illustrative latency. The larger response documents unbounded client-controlled page size, not necessarily resource exhaustion.
+**Expected result:** HTTP 200 with 1000 product records. The excerpt omits products and shows an illustrative latency. The larger response shows that clients can request an unrestricted page size; it does not necessarily prove resource exhaustion.
 
 ##### Step 4. Observe the search workload and compare metrics
 
@@ -713,7 +713,7 @@ Content-Type: application/json
 {"stock":50}
 ```
 
-**Expected result:** The management UI uses PATCH /api/v1/products/1000 to edit inventory. The example illustrates a legitimate administrator request; do not send it before reproducing the customer-only bypass.
+**Expected result:** The management interface uses PATCH /api/v1/products/1000 to update inventory. This is a legitimate administrator request; do not send it before testing the customer-only bypass.
 
 ##### Step 3. Repeat the administrative operation with Alice’s JWT
 
@@ -738,7 +738,7 @@ Content-Type: application/json
 {"product":{"id":1000,"name":"Mechanical Keyboard","stock":50,"price":"89.00"}}
 ```
 
-**Expected result:** HTTP 200 instead of HTTP 403. The product-update endpoint checks for a valid login but does not enforce the administrator role.
+**Expected result:** HTTP 200 instead of HTTP 403. The product-update endpoint verifies that the caller is signed in but does not require the administrator role.
 
 ##### Step 4. Verify the unauthorized inventory change
 
@@ -759,7 +759,7 @@ Content-Type: application/json
 {"product":{"id":1000,"name":"Mechanical Keyboard","stock":50,"price":"89.00"}}
 ```
 
-**Expected result:** The persisted stock changes from 20 to 50 despite the update coming from a customer. The examples show relevant response fields only.
+**Expected result:** The stored stock changes from 20 to 50, even though a customer made the change. The examples show relevant response fields only.
 
 #### Root cause
 
@@ -825,7 +825,7 @@ GET /api/v1/products/1006 HTTP/1.1
 
 ##### Step 2. Verify cart enforcement and prepare checkout
 
-With Alice's cart empty, attempt to add 2 units and observe that the backend enforces the limit. Then add only 1 unit, open the cart and select her payment method. If the cart contains a preloaded USB-C Hub, remove it first to isolate product 1006.
+With Alice's cart empty, try adding 2 units and confirm that the backend enforces the limit. Then add only 1 unit, open the cart and select her payment method. If the cart contains a preloaded USB-C Hub, remove it first to isolate product 1006.
 
 **Request**
 
@@ -855,7 +855,7 @@ Content-Type: application/json
 }
 ```
 
-**Expected result:** Adding quantity: 2 returns HTTP 422. Adding quantity: 1 returns HTTP 200 and leaves one unit in the cart. No purchase has been completed yet.
+**Expected result:** Adding quantity: 2 returns HTTP 422. Adding quantity: 1 returns HTTP 200 and leaves one unit in the cart. No purchase has been made yet.
 
 ##### Step 3. Tamper with quantity during checkout
 
@@ -903,7 +903,7 @@ Content-Type: application/json
 }
 ```
 
-**Expected result:** HTTP 201. With reset data, order 5003 records two units for USD 298.00. The order_id may differ. The limit was checked using quantity 1 stored in the cart, but the order used quantity 2 from the request body.
+**Expected result:** HTTP 201. With reset data, order 5003 records two units for USD 298.00. Your order_id may differ. The limit was checked using quantity 1 stored in the cart, but the order used quantity 2 from the request body.
 
 ##### Step 4. Verify the exceeded purchase limit
 
@@ -987,7 +987,7 @@ Content-Type: application/json
 {"access_token":"<ADMIN_TOKEN>","token_type":"Bearer","expires_in":3600}
 ```
 
-**Expected result:** HTTP 200 and a JWT for Shop Admin. The response excerpt omits the user object; use the actual returned token in Burp Repeater.
+**Expected result:** HTTP 200 and a JWT for Shop Admin. The example response omits the user object; use the token returned by the API in Burp Repeater.
 
 ##### Step 2. Request the internal portal through the importer
 
@@ -1012,7 +1012,7 @@ Content-Type: application/json
 {"status":200,"upstream_status":200,"preview":"<!doctype html>...Super Insecure Tech Store Internal Portal...<a href=\"/staff\">Staff directory</a>...","image_saved":false}
 ```
 
-**Expected result:** HTTP 200. The preview reveals the internal portal homepage and a link to /staff. The response excerpt shortens the returned HTML; no image is saved.
+**Expected result:** HTTP 200. The preview reveals the internal portal homepage and a link to /staff. The example shows only part of the returned HTML; no image is saved.
 
 ##### Step 3. Retrieve the internal staff directory
 
@@ -1059,7 +1059,7 @@ Content-Type: text/html
 <!doctype html>...Super Insecure Tech Store...
 ```
 
-**Expected result:** Direct GET /staff on the public storefront is handled by the React SPA, not by the internal staff-directory service. By contrast, the image importer returned the internal JSON. This demonstrates SSRF.
+**Expected result:** Direct GET /staff on the public storefront is handled by the React SPA, not by the internal staff-directory service. By contrast, the image importer returned the internal JSON. This confirms the SSRF vulnerability.
 
 #### Root cause
 
@@ -1165,7 +1165,7 @@ Content-Type: application/json
 
 ##### Step 4. Confirm the information disclosure
 
-Inspect each returned JSON field and identify database table/column names from query, internal source filename from source, and server execution details from stack. This is verbose error disclosure; it does not demonstrate SQL injection.
+Inspect each returned JSON field and identify database table/column names from query, internal source filename from source, and server execution details from stack. This exposes verbose error details; it does not demonstrate SQL injection.
 
 **Request**
 
@@ -1174,7 +1174,7 @@ GET /api/v1/orders/abc HTTP/1.1
 Authorization: Bearer <ALICE_TOKEN>
 ```
 
-**Expected result:** The same malformed request reproducibly exposes internal diagnostics to an ordinary authenticated customer. The client should not receive SQL, stack traces or source paths.
+**Expected result:** The same malformed request reproducibly exposes internal diagnostics to an ordinary authenticated customer. The client should not receive SQL queries, stack traces or source paths.
 
 #### Root cause
 
@@ -1227,7 +1227,7 @@ orders: "/api/v1/orders",
 ordersV2: "/api/v2/orders-test"
 ```
 
-**Expected result:** The bundle references both the supported /api/v1/orders route and the undocumented /api/v2/orders-test route. The snippet represents the relevant source reference; bundling may rename local variables.
+**Expected result:** The bundle contains references to the supported /api/v1/orders route and the undocumented /api/v2/orders-test route. The snippet represents the relevant source reference; bundling may rename local variables.
 
 ##### Step 2. Confirm the documented endpoint requires authentication
 
@@ -1249,7 +1249,7 @@ Content-Type: application/json
 {"error":"Unauthorized"}
 ```
 
-**Expected result:** HTTP 401. The supported customer order-history API requires a token.
+**Expected result:** HTTP 401. The supported order-history API requires a customer token.
 
 ##### Step 3. Call the undocumented version without a token
 
@@ -1284,7 +1284,7 @@ GET /api/v2/orders-test HTTP/1.1
 Host: 10.10.10.10:8090
 ```
 
-**Expected result:** The unmanaged endpoint leaks all customers’ order histories, names, emails, purchased items, quantities, prices and any available masked payment brand/last4/status. It is absent from the official Swagger API inventory.
+**Expected result:** The unmanaged endpoint exposes every customer's order history, name, email, purchased items, quantities, prices and any available masked payment brand/last4/status. It is absent from the official Swagger API inventory.
 
 #### Root cause
 
@@ -1367,7 +1367,7 @@ Content-Type: application/json
 {"pending":[{"id":"SUP-1002","name":"Wireless Headphones","description":"<img src=x onerror=alert(1)>","price":"79.99","version":2}]}
 ```
 
-**Expected result:** The pending list includes SUP-1002 because its supplier revision is newer than the version imported by the store. The excerpt omits optional metadata.
+**Expected result:** The pending list includes SUP-1002 because the supplier has a newer revision than the one imported by the store. The excerpt omits optional metadata.
 
 ##### Step 3. Import the supplier-controlled description
 
@@ -1394,7 +1394,7 @@ Content-Type: application/json
 
 ##### Step 4. Confirm stored XSS in the customer browser
 
-First query the product to confirm its description includes the HTML. Then open /shop in a fresh browser tab and locate Wireless Headphones. A JSON string alone is not proof of JavaScript execution; the browser alert is the evidence.
+First query the product to confirm its description includes the HTML. Then open /shop in a fresh browser tab and locate Wireless Headphones. A JSON string alone does not prove JavaScript execution; the browser alert does.
 
 **Request**
 
@@ -1414,7 +1414,7 @@ Content-Type: application/json
 {"product":{"id":1101,"name":"Wireless Headphones","price":"79.99","description":"<img src=x onerror=alert(1)>"}}
 ```
 
-**Expected result:** The product API returns the unescaped stored HTML, and the storefront renders it as HTML. The browser executes alert(1), displaying 1. The example product response includes only relevant fields.
+**Expected result:** The product API returns the stored HTML without escaping it, and the storefront renders it as HTML. The browser executes alert(1), displaying 1. The example product response includes only relevant fields.
 
 #### Root cause
 
