@@ -1000,7 +1000,7 @@ POST /api/v1/products/1000/image/import HTTP/1.1
 Authorization: Bearer <ADMIN_TOKEN>
 Content-Type: application/json
 
-{"url":"http://127.0.0.1:80/"}
+{"url":"http://127.0.0.1:8092/"}
 ```
 
 **Response**
@@ -1025,7 +1025,7 @@ POST /api/v1/products/1000/image/import HTTP/1.1
 Authorization: Bearer <ADMIN_TOKEN>
 Content-Type: application/json
 
-{"url":"http://127.0.0.1:80/staff"}
+{"url":"http://127.0.0.1:8092/staff"}
 ```
 
 **Response**
@@ -1041,7 +1041,7 @@ Content-Type: application/json
 
 ##### Step 4. Confirm server-side access to an internal resource
 
-Compare the requested internal URL with the host-visible ports. The target listens on container loopback port 80 and is not exposed as a direct public route; the backend fetches it on behalf of the browser.
+Compare the requested internal URL with the host-visible ports. The target listens on container loopback port 8092 and is not exposed as a direct public route; the backend fetches it on behalf of the browser.
 
 **Request**
 
@@ -1071,7 +1071,7 @@ Allowlist approved image origins, block loopback/private/link-local destinations
 
 #### Verification after fix
 
-POST /api/v1/products/1000/image/import with either http://127.0.0.1:80/ or http://127.0.0.1:80/staff must reject the destination. The preview must not contain internal HTML or employee JSON.
+POST /api/v1/products/1000/image/import with either http://127.0.0.1:8092/ or http://127.0.0.1:8092/staff must reject the destination. The preview must not contain internal HTML or employee JSON.
 
 Instructions are based on the repository’s HTTP smoke tests and seeded laboratory data. Run only in an isolated environment; modified state can be restored with Reset Lab Data.
 
