@@ -1371,3 +1371,56 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .shop-header .admin-primary-nav>button{font-size:12px;padding:8px 7px;min-height:38px}
   .shop-header .admin-account-menu .account-nav-name{display:none}
 }
+
+
+/* Contextual cart errors: anchored to the action, without changing product-card height. */
+.shop-content .cart-action-anchor{position:relative;width:100%;min-width:0}
+.shop-content .detail-actions .cart-action-anchor{flex:1;min-width:0}
+.shop-content .detail-actions .cart-action-anchor>button:not(.cart-issue-dismiss):not(.cart-issue-link){width:100%}
+.shop-content .catalog-grid>.product.product-with-cart-issue{
+  position:relative;z-index:5;overflow:visible
+}
+.shop-content .cart-issue-notice{
+  position:absolute;z-index:20;bottom:calc(100% + 9px);left:50%;
+  transform:translateX(-50%);width:max(215px,min(292px,calc(100vw - 36px)));
+  display:flex;align-items:flex-start;gap:9px;
+  padding:13px 30px 13px 12px;border:1px solid #efb1aa;border-left:4px solid #c83732;
+  border-radius:10px;background:#fff;color:#25384a;
+  box-shadow:0 12px 30px #17293b2e;text-align:left;
+  font-size:12px;line-height:1.45
+}
+.shop-content .cart-issue-notice::after{
+  content:"";position:absolute;bottom:-6px;left:calc(50% - 6px);
+  width:11px;height:11px;transform:rotate(45deg);
+  border-right:1px solid #efb1aa;border-bottom:1px solid #efb1aa;background:#fff
+}
+.shop-content .cart-issue-symbol{
+  display:grid;place-items:center;flex:0 0 22px;height:22px;
+  border-radius:50%;background:#fff0ec;color:#b42318;
+  font-weight:850;font-size:15px
+}
+.shop-content .cart-issue-content{flex:1;min-width:0}
+.shop-content .cart-issue-content strong{display:block;color:#922b27;font-size:13px;font-weight:800;margin:0 0 3px}
+.shop-content .cart-issue-content p,.shop-content .catalog-grid .body .cart-issue-content p{
+  color:#4b5c6b;font-size:12px;line-height:1.4;
+  min-height:0;margin:0;padding:0
+}
+.shop-content .cart-issue-notice .cart-issue-dismiss,
+.shop-content .detail-actions .cart-issue-notice .cart-issue-dismiss{
+  position:absolute;top:4px;right:5px;display:grid;place-items:center;
+  width:26px;height:26px;padding:0;margin:0;border:0;border-radius:6px;
+  background:transparent;color:#64748b;flex:0;font-size:19px;line-height:1
+}
+.shop-content .cart-issue-notice .cart-issue-link,
+.shop-content .detail-actions .cart-issue-notice .cart-issue-link{
+  display:inline-block;flex:0;width:auto;height:auto;min-height:0;
+  margin:7px 0 0;padding:0;border:0;border-radius:0;background:transparent;
+  box-shadow:none;color:#12743e;font-size:12px;font-weight:800;
+  text-align:left;text-decoration:underline;text-underline-offset:2px
+}
+.shop-content .cart-issue-notice .cart-issue-dismiss:hover{background:#fff0ec;color:#9a2722}
+.shop-content .cart-issue-notice .cart-issue-link:hover{background:transparent;color:#07562c}
+.shop-content .cart-issue-notice button:focus-visible{outline:2px solid #197a46;outline-offset:3px}
+@media(max-width:600px){
+  .shop-content .cart-issue-notice{width:min(292px,calc(100vw - 36px))}
+}
