@@ -45,7 +45,7 @@ test('API10 renders supplier descriptions in catalog and details only',()=>{
  assert.equal([...src.matchAll(/dangerouslySetInnerHTML=\{\{__html:p\.description\}\}/g)].length,2);
 });
 
-test('storefront header does not display the removed logo',()=>{assert.doesNotMatch(src,/className="shop-logo"/);});
+test('storefront header retains the official SVG logo and two-line name',()=>{assert.match(src,/className="shop-logo"/);assert.match(src,/super-insecure-tech-store-isotipo-negativo-roto\.svg/);assert.match(src,/className="shop-brand-name"><strong>SUPER INSECURE<\/strong><span>TECH STORE<\/span>/);});
 
 test('checkout confirmation reload never treats confirmation as an order id',()=>{
  assert.match(src,/location\.pathname==='\/orders\/confirmation'/);
