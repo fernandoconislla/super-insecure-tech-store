@@ -334,7 +334,7 @@ Send exactly the same modified JWT to the account endpoint to compare JWT signat
 **Request**
 
 ```text
-GET /api/v1/account HTTP/1.1
+GET /api/v1/me HTTP/1.1
 Authorization: Bearer <MODIFIED_JWT>
 ```
 
@@ -350,7 +350,7 @@ Authorization: Bearer <MODIFIED_JWT>
 
 #### Root cause
 
-The actual GET /api/v1/orders handler decodes JWT claims without verifying the token signature, so it trusts a forged sub. Other endpoints, including /api/v1/account, verify the signature correctly.
+The actual GET /api/v1/orders handler decodes JWT claims without verifying the token signature, so it trusts a forged sub. Other endpoints, including /api/v1/me, verify the signature correctly.
 
 #### Remediation
 
@@ -419,7 +419,7 @@ Authorization: Bearer <ALICE_TOKEN>
 
 ##### Step 2. Intercept the checkout request
 
-Select Alice's payment method and capture the checkout request with Burp Suite. In the reset lab, the demo payment method ID is 1; confirm it in the UI or via GET /api/v1/account/payment-methods before submitting a purchase. Send this request to Repeater without completing checkout in the browser. If your cart contains different items, use their actual IDs and quantities.
+Select Alice's payment method and capture the checkout request with Burp Suite. In the reset lab, the demo payment method ID is 1; confirm it in the UI or via GET /api/v1/payment-methods before submitting a purchase. Send this request to Repeater without completing checkout in the browser. If your cart contains different items, use their actual IDs and quantities.
 
 **Request**
 
@@ -859,7 +859,7 @@ Content-Type: application/json
 
 ##### Step 3. Tamper with quantity during checkout
 
-In the cart, select the payment method and capture the confirmation request with Burp Suite Intercept enabled. The legitimate request contains quantity: 1. Send it to Repeater and change only items[0].quantity to 2. Do not complete the legitimate checkout first: it would confirm the order, reduce stock and empty the cart. Payment method ID 1 belongs to Alice in the reset data; if it differs, query GET /api/v1/account/payment-methods.
+In the cart, select the payment method and capture the confirmation request with Burp Suite Intercept enabled. The legitimate request contains quantity: 1. Send it to Repeater and change only items[0].quantity to 2. Do not complete the legitimate checkout first: it would confirm the order, reduce stock and empty the cart. Payment method ID 1 belongs to Alice in the reset data; if it differs, query GET /api/v1/payment-methods.
 
 **Request**
 
@@ -912,7 +912,7 @@ Using Alice's original JWT, query the limited-edition purchase counter. Compare 
 **Request**
 
 ```text
-GET /api/v1/account/limited-purchases HTTP/1.1
+GET /api/v1/limited-purchases HTTP/1.1
 Authorization: Bearer <ALICE_TOKEN>
 ```
 
