@@ -1,7 +1,7 @@
 import {createServer} from 'node:http';
 
 const pages = {
-  '/': ['Super Insecure Tech Store Internal Portal', '<p>Internal operations information.</p><a href="/staff">Staff directory</a>'],
+  '/': ['Super Insecure Tech Store Internal Portal', '<p>Internal operations details.</p><a href="/staff">Staff directory</a>'],
   '/internal/marker': ['Super Insecure Tech Store Diagnostics', '<p>FAKE-TRAINING-DATA</p>']
 };
 
