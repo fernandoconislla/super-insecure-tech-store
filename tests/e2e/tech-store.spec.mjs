@@ -189,6 +189,43 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(footer).not.toContainText('Demo storefront');
   });
 
+  test('limited-edition API rejection appears beside the affected Add to cart button',async({page})=>{
+    await login(page);
+    await expect(page.getByRole('button',{name:/Alice/})).toBeVisible();
+    await page.goto('/shop');
+    const keyboard=page.locator('article.product').filter({hasText:'Limited Edition Keyboard'}).first();
+    await expect(keyboard).toBeVisible();
+    await keyboard.getByRole('button',{name:'Add to cart'}).click();
+    await expect(page).toHaveURL(/\/cart$/);
+    await page.goto('/shop');
+    const card=page.locator('article.product').filter({hasText:'Limited Edition Keyboard'}).first();
+    const rejected=page.waitForResponse(r=>r.url().includes('/api/v1/cart/items')&&r.request().method()==='POST'&&r.status()===422);
+    await card.getByRole('button',{name:'Add to cart'}).click();
+    await rejected;
+    await expect(page).toHaveURL(/\/shop$/);
+    const notice=card.getByRole('alert');
+    await expect(notice).toContainText('Purchase limit reached');
+    await expect(notice).toContainText('You already have the maximum allowed quantity');
+    await expect(card.getByRole('button',{name:'Add to cart'})).toBeEnabled();
+    await notice.getByRole('button',{name:'Close notification'}).click();
+    await expect(notice).toHaveCount(0);
+    await card.getByRole('button',{name:'Add to cart'}).click();
+    await expect(card.getByRole('alert').getByRole('button',{name:'View cart'})).toBeVisible();
+    await card.getByRole('alert').getByRole('button',{name:'View cart'}).click();
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(page.getByText('Limited Edition Keyboard').first()).toBeVisible();
+    await page.goto('/products/1006');
+    await page.getByRole('button',{name:'Add to cart'}).click();
+    await expect(page.locator('.product-detail .cart-issue-notice')).toContainText('Purchase limit reached');
+    await page.goto('/search?q=Limited');
+    const searchCard=page.locator('.search-page article.product').filter({hasText:'Limited Edition Keyboard'}).first();
+    await expect(searchCard).toBeVisible();
+    await searchCard.getByRole('button',{name:'Add to cart'}).click();
+    await expect(searchCard.getByRole('alert')).toContainText('Purchase limit reached');
+    await page.locator('#sits-language-switch button[data-language="es"]').click();
+    await expect(searchCard.getByRole('alert')).toContainText('Límite de compra alcanzado');
+  });
+
   test('invalid saved JWT produces a sign-in prompt instead of a cart failure',async({page})=>{
     await page.goto('/shop');
     await page.evaluate(()=>{
