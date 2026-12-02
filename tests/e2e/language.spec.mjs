@@ -57,8 +57,10 @@ test('Spanish persists across supplier origin and integrated admin resource moni
   await page.locator('input[type="email"]').fill('admin@tech-store.com');
   await page.locator('input[type="password"]').fill('AdminDemo!2026');
   await page.locator('main form button[type="submit"]').click();
-  await page.goto(base+'/monitor');
-  await expect(page.getByRole('heading',{name:/Monitor de recursos|Resource Monitor|Monitorización del sistema/})).toBeVisible();
+  const monitorNav=page.locator('nav button').filter({hasText:/Resource Monitor|Monitor de recursos/});
+  await expect(monitorNav).toBeVisible();
+  await monitorNav.click();
+  await expect(page.locator('.resource-monitor-panel h1')).toBeVisible();
   await expect(page.locator('.resource-metric')).toHaveCount(3);
   await expect(page.locator('#sits-language-switch button[data-language="es"]')).toHaveAttribute('aria-pressed','true');
 
