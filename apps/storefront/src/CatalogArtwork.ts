@@ -1,7 +1,7 @@
 /**
  * Deterministic SVG merchandise illustrations.
- * A single premium, high-contrast visual language is shared by the seven
- * bespoke assets and the 39,993 generated product records.
+ * A consistent, high-contrast style is used for the seven
+ * custom assets and the 39,993 generated product records.
  * No randomness, external image requests, gradient fills or large asset sets.
  */
 type ProductArtwork={id:number;name:string;image_path?:string|null};
@@ -211,7 +211,7 @@ function artwork(family:Family,v:number,id:number):string{
    break;
   }
  }
- // Common functional, premium details: discrete construction highlights.
+ // Common illustration details: small construction highlights.
  return a;
 }
 export function catalogImage<T extends ProductArtwork>(p:T):string{
