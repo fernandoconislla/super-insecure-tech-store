@@ -46,3 +46,14 @@ test('Swagger lists live legitimate cart and customer API operations',()=>{
   assert.ok(!(obsolete in openApiSpec.paths),'Obsolete route must stay undocumented: '+obsolete);
  }
 });
+
+test('Swagger operation text does not reveal OWASP challenge solutions',()=>{
+ for(const [path,methods] of Object.entries(openApiSpec.paths)){
+  for(const [method,operation] of Object.entries(methods)){
+   for(const text of [operation.summary,operation.description,...(operation.tags??[])]){
+    if(typeof text!=='string')continue;
+    assert.doesNotMatch(text,/\\bAPI0?[1-9]\\b|\\bAPI10\\b|challenge|training lab|intentionally missing|unauthenticated reset|no sign-in required|resource consumption/i,path+' '+method+' must use functional documentation without challenge spoilers');
+   }
+  }
+ }
+});
