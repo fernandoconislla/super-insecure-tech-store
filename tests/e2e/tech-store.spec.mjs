@@ -99,7 +99,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href','/icons/super-insecure-tech-store-isotipo-app-movil-roto.svg');
     await page.goto('/shop');
     await expect(page.locator('.shop-logo')).toHaveCount(0);
-    await expect(page.locator('.shop-brand-name')).toHaveText('SUPER INSECURETECH STORE');
+    await expect(page.locator('.shop-brand-name')).toHaveCount(0);
     await expect(page).toHaveTitle('Super Insecure Tech Store');
     await page.goto('/challenges');
     await expect(page.locator('.challenge-brand img.challenge-brand-icon')).toHaveAttribute('src','/icons/super-insecure-tech-store-isotipo-principal-roto.svg');
