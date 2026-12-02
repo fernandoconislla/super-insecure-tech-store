@@ -223,7 +223,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await searchCard.getByRole('button',{name:'Add to cart'}).click();
     await expect(searchCard.getByRole('alert')).toContainText('Purchase limit reached');
     await page.locator('#sits-language-switch button[data-language="es"]').click();
-    await expect(searchCard.getByRole('alert')).toContainText('Límite de compra alcanzado');
+    await expect(page.locator('.search-page .cart-issue-notice')).toContainText('Límite de compra alcanzado');
   });
 
   test('invalid saved JWT produces a sign-in prompt instead of a cart failure',async({page})=>{
