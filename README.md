@@ -100,7 +100,7 @@ http://10.10.10.10:8090
 http://10.10.10.10:8091/supplier/login
 ```
 
-The default Docker configuration publishes only ports **8090** (storefront, admin and integrated Resource Monitor) and **8091** (Meridian Supply). The metrics service remains on container-local loopback port 8092 and is **not accessible from the host**. Sign in as Shop Admin and open **/monitor** to view CPU, RAM and latency.
+The default Docker configuration exposes port **8090** for Super Insecure Tech Store and port **8091** for Meridian Supply. The Resource Monitor is available to administrators at **/monitor**.
 
 ---
 
