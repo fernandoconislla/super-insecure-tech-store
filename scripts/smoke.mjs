@@ -29,7 +29,7 @@ async function run(){
  assert.equal(api9Purchased.items[0].subtotal,'298.00');
  assert.equal(api9.data.orders.find(o=>o.id===5001).payment,null);
  record('API9 rich order history');
- const individual=await request('/supplier/feed/products/SUP-1002',{origin:supplier});assert.equal(individual.status,200);assert.equal(individual.data.product.id,'SUP-1002');assert.equal(individual.data.product.price,'79.99');assert.equal((await request('/supplier/feed/products/UNKNOWN',{origin:supplier})).status,404);record('Meridian individual GET and missing product');
+ const individual=await request('/supplier/feed/products/SUP-1002',{origin:supplier});assert.equal(individual.status,200);assert.equal(individual.data.id,'SUP-1002');assert.equal(individual.data.price,'79.99');assert.equal((await request('/supplier/feed/products/UNKNOWN',{origin:supplier})).status,404);record('Meridian individual GET and missing product');
  const belowFloor=await request('/supplier/products/SUP-1001',{origin:supplier,method:'PATCH',auth:'admin:admin',body:{price:'1.00',description:'Rejected below minimum'}});
  assert.equal(belowFloor.status,200);
  const pendingInvalid=await request('/api/v1/admin/integrations/supplier/pending',{token:admin});assert.equal(pendingInvalid.status,200);
@@ -37,7 +37,7 @@ async function run(){
  assert.equal((await request('/api/v1/products/1100')).data.product.price,'1000.00');
  record('Control: supplier price below trusted minimum is rejected');
  const xss=await request('/supplier/products/SUP-1002',{origin:supplier,method:'PATCH',auth:'admin:admin',body:{price:'79.99',description:'<img src=x onerror=alert(1)>'}});assert.equal(xss.status,200);
- const refreshed=await request('/supplier/feed/products/SUP-1002',{origin:supplier});assert.equal(refreshed.status,200);assert.equal(refreshed.data.product.version,xss.data.product.version);assert.equal(refreshed.data.product.description,xss.data.product.description);record('Meridian individual GET reflects PATCH');
+ const refreshed=await request('/supplier/feed/products/SUP-1002',{origin:supplier});assert.equal(refreshed.status,200);assert.equal(refreshed.data.version,xss.data.product.version);assert.equal(refreshed.data.description,xss.data.product.description);record('Meridian individual GET reflects PATCH');
  const pending=await request('/api/v1/admin/integrations/supplier/pending',{token:admin});assert.equal(pending.status,200);
  assert.ok(pending.data.pending.some(p=>p.id==='SUP-1002'));
  const synced=await request('/api/v1/admin/integrations/supplier/sync',{method:'POST',token:admin});assert.equal(synced.status,200);assert.equal(synced.data.updated,1);
