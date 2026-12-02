@@ -550,7 +550,7 @@ Challenge 4 of 10
 
 ### Challenge Objective
 
-Customers can search the store's product catalog.
+Customers can search the product catalog.
 
 **Is it possible to cause excessive resource consumption through the product search feature?**
 
