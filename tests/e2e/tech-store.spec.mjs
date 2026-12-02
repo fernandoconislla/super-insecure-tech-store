@@ -213,7 +213,7 @@ test.describe('Super Insecure Tech Store browser regression — isolated lab',()
     await expect(page.locator('.resource-chart-wrap svg')).toHaveCount(3);
     await expect(page.locator('.resource-history-primary')).toHaveCount(1);
     await expect(page.getByRole('heading',{name:'Performance trends'})).toBeVisible();
-    await expect(page.locator('.resource-section-heading')).toContainText('200 ms refresh');
+    await expect(page.locator('.resource-section-heading')).toContainText('Refreshes every 200 ms');
     await expect(page.locator('.resource-section-heading')).toContainText('Last 60 seconds');
     await expect(page.locator('.resource-chart-wrap svg').first()).toHaveAttribute('aria-label','cpu recent measurements, last 60 seconds');
     await expect(page.locator('.resource-monitor-panel .monitor-live')).toContainText('Live');
