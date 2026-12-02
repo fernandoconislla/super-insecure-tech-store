@@ -52,6 +52,18 @@ async function run(){
  record('Admin Resource Monitor: authorized metrics, guest 401, customer 403');
 
  assert.equal((await request('/api/v1/admin/integrations/supplier/sync',{method:'POST',token:alice})).status,403);record('Control: integrations remain admin-only');
+ const invalidReset=await request('/api/v1/admin/lab/reset',{method:'POST',body:{confirmation:false}});assert.equal(invalidReset.status,400);assert.equal((await request('/api/v1/products/1000')).data.product.stock,50);record('Control: invalid public reset confirmation cannot clear lab progress');
+ const missingMonitor=await request('/api/v1/admin/monitor/metrics');assert.equal(missingMonitor.status,401);
+ const pendingCustomer=await request('/api/v1/admin/integrations/supplier/pending',{token:alice});assert.equal(pendingCustomer.status,403);
+ const imageCustomer=await request('/api/v1/products/1000/image/import',{method:'POST',token:alice,body:{url:'http://127.0.0.1:80/'}});assert.equal(imageCustomer.status,403);
+ const repeatSync=await request('/api/v1/admin/integrations/supplier/sync',{method:'POST',token:admin});assert.equal(repeatSync.status,200);assert.equal(repeatSync.data.updated,0);record('Controls: administrator roles and repeat supplier sync');
+ const malformedExpired=tamper(alice,'101');const [eh,ep,es]=malformedExpired.split('.');const expiredClaims=JSON.parse(Buffer.from(ep,'base64url').toString());expiredClaims.exp=1;const expiredToken=[eh,Buffer.from(JSON.stringify(expiredClaims)).toString('base64url'),es].join('.');assert.equal((await request('/api/v1/orders',{token:expiredToken})).status,401);assert.equal((await request('/api/v1/account',{token:expiredToken})).status,401);record('Controls: expired and tampered bearer tokens rejected');
+ const seededCart=await request('/api/v1/cart/items',{method:'POST',token:alice,body:{product_id:1002,quantity:1}});assert.equal(seededCart.status,200);
+ const duplicateBody={payment_method_id:1,items:[{product_id:1002,quantity:1}]};
+ const purchasePair=await Promise.all([request('/api/v1/cart/checkout',{method:'POST',token:alice,body:duplicateBody}),request('/api/v1/cart/checkout',{method:'POST',token:alice,body:duplicateBody})]);
+ assert.deepEqual(purchasePair.map(x=>x.status).sort(),[201,409]);
+ const paidId=purchasePair.find(x=>x.status===201).data.order_id;
+ const paidRecords=await request('/api/v1/orders',{token:alice});assert.equal(paidRecords.data.orders.filter(x=>x.id===paidId).length,1);record('Control: two concurrent checkout requests create only one confirmed order');
  record('All HTTP scenarios passed');
 }
 run().catch(err=>{console.error('FAIL',err);process.exitCode=1});
