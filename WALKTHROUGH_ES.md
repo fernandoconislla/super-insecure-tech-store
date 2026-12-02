@@ -334,7 +334,7 @@ Envía exactamente el mismo JWT modificado al endpoint de cuenta para comparar l
 **Petición**
 
 ```text
-GET /api/v1/account HTTP/1.1
+GET /api/v1/me HTTP/1.1
 Authorization: Bearer <MODIFIED_JWT>
 ```
 
@@ -350,7 +350,7 @@ Authorization: Bearer <MODIFIED_JWT>
 
 #### Causa raíz
 
-El controlador real de GET /api/v1/orders decodifica las declaraciones del JWT sin verificar la firma, por lo que confía en un sub falsificado. Otros endpoints, incluido /api/v1/account, sí comprueban correctamente la firma.
+El controlador real de GET /api/v1/orders decodifica las declaraciones del JWT sin verificar la firma, por lo que confía en un sub falsificado. Otros endpoints, incluido /api/v1/me, sí comprueban correctamente la firma.
 
 #### Remediación
 
@@ -419,7 +419,7 @@ Authorization: Bearer <ALICE_TOKEN>
 
 ##### Paso 2. Interceptar la solicitud de pago
 
-Selecciona el método de pago de Alice y captura la solicitud de confirmación con Burp Suite. Tras restablecer el laboratorio, el ID del método de pago de demostración es 1; compruébalo en la interfaz o con GET /api/v1/account/payment-methods antes de enviar una compra. Envía la solicitud a Repeater sin completar el pago en el navegador. Si el carrito contiene otros productos, usa sus identificadores y cantidades reales.
+Selecciona el método de pago de Alice y captura la solicitud de confirmación con Burp Suite. Tras restablecer el laboratorio, el ID del método de pago de demostración es 1; compruébalo en la interfaz o con GET /api/v1/payment-methods antes de enviar una compra. Envía la solicitud a Repeater sin completar el pago en el navegador. Si el carrito contiene otros productos, usa sus identificadores y cantidades reales.
 
 **Petición**
 
@@ -859,7 +859,7 @@ Content-Type: application/json
 
 ##### Paso 3. Manipular la cantidad durante el pago
 
-En el carrito, selecciona el método de pago y captura la solicitud de confirmación con Burp Suite Intercept activado. La solicitud legítima contiene quantity: 1. Envíala a Repeater y cambia únicamente items[0].quantity a 2. No completes primero el pago legítimo: confirmaría el pedido, reduciría las existencias y vaciaría el carrito. El ID de método de pago 1 pertenece a Alice en los datos iniciales; si es diferente, consulta GET /api/v1/account/payment-methods.
+En el carrito, selecciona el método de pago y captura la solicitud de confirmación con Burp Suite Intercept activado. La solicitud legítima contiene quantity: 1. Envíala a Repeater y cambia únicamente items[0].quantity a 2. No completes primero el pago legítimo: confirmaría el pedido, reduciría las existencias y vaciaría el carrito. El ID de método de pago 1 pertenece a Alice en los datos iniciales; si es diferente, consulta GET /api/v1/payment-methods.
 
 **Petición**
 
@@ -912,7 +912,7 @@ Con el JWT original de Alice, consulta el contador de compras de edición limita
 **Petición**
 
 ```text
-GET /api/v1/account/limited-purchases HTTP/1.1
+GET /api/v1/limited-purchases HTTP/1.1
 Authorization: Bearer <ALICE_TOKEN>
 ```
 
