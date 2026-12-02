@@ -14,7 +14,9 @@ async function choose(page,language){
 test('English remains default; Spanish changes the welcome page, storefront, challenges and HTTP walkthrough labels',async({page})=>{
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Where to connect'})).toBeVisible();
+  await expect(page.locator('.welcome-copy p').first()).toHaveText('Super Insecure Tech Store is an intentionally vulnerable e-commerce application designed to practice the identification, exploitation, and analysis of API security vulnerabilities aligned with OWASP API Security Top 10:2023.');
   await choose(page,'es');
+  await expect(page.locator('.welcome-copy p').first()).toHaveText('Super Insecure Tech Store es una tienda en línea intencionalmente vulnerable, diseñada para practicar la identificación, explotación y el análisis de vulnerabilidades de seguridad en APIs, siguiendo OWASP API Security Top 10:2023.');
   await expect(page.getByRole('heading',{name:'Dónde conectarse'})).toBeVisible();
   await expect(page.getByText('Credenciales de demostración').first()).toBeVisible();
   await expect(page.locator('.guide-portal-access .guide-card')).toHaveCount(3);
