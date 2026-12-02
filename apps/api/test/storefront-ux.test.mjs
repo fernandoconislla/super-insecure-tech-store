@@ -45,7 +45,7 @@ test('API10 renders supplier descriptions in catalog and details only',()=>{
  assert.equal([...src.matchAll(/dangerouslySetInnerHTML=\{\{__html:p\.description\}\}/g)].length,2);
 });
 
-test('storefront brand is a real shop link',()=>{assert.match(src,/<a className="shop-logo" href="\/shop">/);});
+test('storefront header does not display the removed logo',()=>{assert.doesNotMatch(src,/className="shop-logo"/);});
 
 test('checkout confirmation reload never treats confirmation as an order id',()=>{
  assert.match(src,/location\.pathname==='\/orders\/confirmation'/);
