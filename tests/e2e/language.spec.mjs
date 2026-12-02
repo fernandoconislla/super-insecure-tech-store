@@ -54,8 +54,8 @@ test('Spanish persists across supplier origin and integrated admin resource moni
   await expect(page.getByRole('button',{name:'Guardar cambios'}).first()).toBeVisible();
 
   await page.goto(base+'/login');
-  await page.getByLabel('Email').fill('admin@tech-store.com');
-  await page.getByLabel('Password').fill('AdminDemo!2026');
+  await page.locator('input[type="email"]').fill('admin@tech-store.com');
+  await page.locator('input[type="password"]').fill('AdminDemo!2026');
   await page.locator('main form button[type="submit"]').click();
   await page.goto(base+'/monitor');
   await expect(page.getByRole('heading',{name:/Monitor de recursos|Resource Monitor|Monitorización del sistema/})).toBeVisible();
