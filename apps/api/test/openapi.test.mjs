@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {openApiSpec} from '../src/openapi.ts';
+
+test('Swagger reset contract matches public boolean confirmation',()=>{
+ const reset=openApiSpec.paths['/api/v1/admin/lab/reset'].post;
+ const media=reset.requestBody.content['application/json'];
+ assert.deepEqual(media.schema.required,['confirmation']);
+ assert.equal(media.schema.properties.confirmation.type,'boolean');
+ assert.deepEqual(media.schema.properties.confirmation.enum,[true]);
+ assert.deepEqual(media.example,{confirmation:true});
+ assert.ok(!('security' in reset),'Welcome page reset is intentionally public');
+ assert.ok(!('403' in reset.responses),'Reset does not require admin credentials');
+});
+
+test('Swagger lists live legitimate cart and customer API operations',()=>{
+ const expected={
+  '/api/v1/account':['get'],
+  '/api/v1/account/profile':['get'],
+  '/api/v1/account/payment-methods':['get'],
+  '/api/v1/account/orders/{id}/payment':['get','post'],
+  '/api/v1/account/limited-purchases':['get'],
+  '/api/v1/orders':['get'],
+  '/api/v1/orders/{id}':['get'],
+  '/api/v1/cart':['get'],
+  '/api/v1/cart/merge':['post'],
+  '/api/v1/cart/items':['post'],
+  '/api/v1/cart/items/{itemId}':['patch','delete'],
+  '/api/v1/cart/checkout':['post'],
+  '/api/v1/products':['get'],
+  '/api/v1/products/search':['get'],
+  '/api/v1/products/{id}':['get','patch'],
+  '/api/v1/products/{id}/image/import':['post'],
+  '/api/v1/admin/lab/reset':['post'],
+  '/api/v1/admin/monitor/metrics':['get'],
+  '/api/v1/admin/integrations':['get'],
+  '/api/v1/admin/integrations/supplier/pending':['get'],
+  '/api/v1/admin/integrations/supplier/sync':['post']
+ };
+ for(const [path,verbs] of Object.entries(expected)){
+  assert.ok(path in openApiSpec.paths,'Undocumented legitimate route '+path);
+  for(const verb of verbs)assert.ok(verb in openApiSpec.paths[path],'Missing '+verb.toUpperCase()+' '+path);
+ }
+ assert.ok(!('/api/v2/orders-test' in openApiSpec.paths),'API09 discovery route must remain undocumented');
+ assert.ok(!('/api/v1/account/orders' in openApiSpec.paths),'Removed legacy orders route must stay undocumented');
+});
