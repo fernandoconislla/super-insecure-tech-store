@@ -12,27 +12,29 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Wait for validated application build
+      - name: Wait for this commit's CI validation
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          run_id=47047388116
-          for attempt in $(seq 1 70); do
-            status="$(gh api "repos/$REPO/actions/runs/$run_id" --jq .status)"
-            if [ "$status" = completed ]; then
-              conclusion="$(gh api "repos/$REPO/actions/runs/$run_id" --jq .conclusion)"
-              test "$conclusion" = success || {
-                echo "::error::Validation for v1.1.0 finished with $conclusion"
-                exit 1
-              }
-              echo "Verified CI success for 39a0c006892e7fda153135405d9647567e203a3d"
-              exit 0
+          for attempt in $(seq 1 145); do
+            result="$(gh api "repos/$REPO/actions/runs?head_sha=$HEAD_SHA&per_page=30" --jq '.workflow_runs[] | select(.name=="Validate Super Insecure Tech Store") | [.status, (.conclusion // "pending")] | @tsv' | head -n 1 || true)"
+            if [ -n "$result" ]; then
+              read -r status conclusion <<< "$result"
+              if [ "$status" = completed ]; then
+                if [ "$conclusion" != success ]; then
+                  echo "::error::Validation for this release finished with $conclusion"
+                  exit 1
+                fi
+                echo "Verified CI success for $HEAD_SHA"
+                exit 0
+              fi
             fi
             sleep 15
           done
@@ -51,7 +53,7 @@ jobs:
           fi
           gh release create v1.1.0 \
             --repo "$REPO" \
-            --target 39a0c006892e7fda153135405d9647567e203a3d \
+            --target "$GITHUB_SHA" \
             --title "Super Insecure Tech Store v1.1.0" \
             --notes-file docs/releases/v1.1.0.md \
             --latest
