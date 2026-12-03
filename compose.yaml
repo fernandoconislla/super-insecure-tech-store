@@ -7,6 +7,8 @@ services:
     build:
       context: .
       dockerfile: docker/single/Dockerfile
+    environment:
+      TECH_STORE_HOST_IP: ${TECH_STORE_HOST_IP:-}
     ports:
       - '${TECH_STORE_BIND_ADDRESS:-0.0.0.0}:8090:8090'
       - '${TECH_STORE_BIND_ADDRESS:-0.0.0.0}:8091:8091'
