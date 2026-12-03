@@ -31,7 +31,7 @@ if [[ "$ready" != true ]]; then
   exit 1
 fi
 
-host_ip="${TECH_STORE_HOST_IP:-<YOUR-KALI-IP>}"
+host_ip="${TECH_STORE_HOST_IP:-<RUN-SUDO-BASH-RUN.SH-FOR-ETH0-IP>}"
 cat <<BANNER
 
 ============================================================
@@ -47,7 +47,7 @@ Access URLs:
     http://127.0.0.1:8090/api/docs
     http://127.0.0.1:8091/supplier/login
 
-  From Burp / another VM / LAN:
+  From Burp / another VM / LAN (Kali eth0 IPv4):
     http://${host_ip}:8090
     http://${host_ip}:8091/supplier/login
 
@@ -57,8 +57,10 @@ Access URLs:
 
 Do not use Docker internal IPs such as 172.x.x.x
 for browser or Burp access.
-To find your Kali IP, run:
-  ip -4 addr
+To detect Kali eth0 automatically, start with:
+  sudo bash run.sh
+Or inspect it manually:
+  ip -4 addr show eth0
 
 Laboratory:
   - One Docker container; ports 8090 and 8091 are published.
