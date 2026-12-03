@@ -13,7 +13,9 @@ test('API10 imports ordinary supplier updates with valid product prices',()=>{co
 test('API10 rejects below-floor prices without modifying products or advancing their source version',()=>{
  const db=fixture();
  const low={...feed[0],price_cents:100,description:'Untrusted supplier price'};
- assert.equal(importSupplierProducts(db,[low]).updated,0);
+ const outcome=importSupplierProducts(db,[low]);
+ assert.equal(outcome.updated,0);
+ assert.deepEqual(outcome.rejected,[{id:'SUP-1001',name:'Laptop',reason:'Supplier price is below the store minimum of 800.00 USD'}]);
  const product=db.prepare('SELECT price_cents, description FROM products WHERE id=1100').get();
  assert.equal(product.price_cents,100000);
  assert.notEqual(product.description,'Untrusted supplier price');
@@ -25,5 +27,23 @@ test('API10 preserves supplier-sourced HTML for the intentional stored XSS lab',
  assert.equal(importSupplierProducts(db,[feed[1]]).updated,1);
  assert.match(db.prepare('SELECT description FROM products WHERE id=1101').get().description,/onerror/);
  assert.equal(pendingSupplierProducts(db,[feed[1]]).length,0);
+ db.close();
+});
+
+test('API10 reports invalid supplier revisions without advancing sync state',()=>{
+ const db=fixture();
+ const bad={...feed[1],description:'x'.repeat(4001)};
+ const outcome=importSupplierProducts(db,[bad]);
+ assert.equal(outcome.updated,0);
+ assert.deepEqual(outcome.rejected,[{id:'SUP-1002',name:'Headphones',reason:'Invalid supplier description'}]);
+ assert.equal(pendingSupplierProducts(db,[bad]).length,1);
+ db.close();
+});
+test('API10 preserves exploitability while reporting clean sync outcome',()=>{
+ const db=fixture();
+ const outcome=importSupplierProducts(db,[feed[1]]);
+ assert.equal(outcome.updated,1);
+ assert.deepEqual(outcome.rejected,[]);
+ assert.match(db.prepare('SELECT description FROM products WHERE id=1101').get().description,/onerror=alert/);
  db.close();
 });
