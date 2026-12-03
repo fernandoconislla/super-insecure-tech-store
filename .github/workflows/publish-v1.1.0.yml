@@ -1,0 +1,57 @@
+name: Publish Super Insecure Tech Store v1.1.0
+on:
+  push:
+    paths:
+      - .github/workflows/publish-v1.1.0.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for validated application build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id=47047388116
+          for attempt in $(seq 1 70); do
+            status="$(gh api "repos/$REPO/actions/runs/$run_id" --jq .status)"
+            if [ "$status" = completed ]; then
+              conclusion="$(gh api "repos/$REPO/actions/runs/$run_id" --jq .conclusion)"
+              test "$conclusion" = success || {
+                echo "::error::Validation for v1.1.0 finished with $conclusion"
+                exit 1
+              }
+              echo "Verified CI success for 39a0c006892e7fda153135405d9647567e203a3d"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Validation did not finish; release not created."
+          exit 1
+      - name: Publish release if it does not already exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.1.0 --repo "$REPO" >/dev/null 2>&1; then
+            echo "v1.1.0 already exists; not overwriting it."
+            exit 0
+          fi
+          gh release create v1.1.0 \
+            --repo "$REPO" \
+            --target 39a0c006892e7fda153135405d9647567e203a3d \
+            --title "Super Insecure Tech Store v1.1.0" \
+            --notes-file docs/releases/v1.1.0.md \
+            --latest
