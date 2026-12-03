@@ -47,10 +47,10 @@ This builds the Docker image. Use `sudo docker compose build --no-cache` if a cl
 ### 3. Start the application
 
 ```bash
-sudo docker compose up
+sudo bash run.sh
 ```
 
-This starts the lab and displays its logs in the terminal. Press `Ctrl+C` to stop it.
+The launcher detects Kali's IPv4 address from the host `eth0` interface and prints it in the startup banner for Burp or another VM. It starts Docker Compose in the foreground and shows the lab logs. Press `Ctrl+C` to stop it. You can also use `sudo docker compose up` directly, but without the launcher the banner cannot automatically determine the host's `eth0` address.
 
 ### 4. Stop or reset the lab
 
