@@ -52,7 +52,7 @@ createServer(async(req,res)=>{
  let data;try{data=JSON.parse(raw)}catch{return send(res,400,{error:'JSON expected'})}
  const cents=centsFromUsd(data.price);if(cents===null||typeof data.description!=='string'||data.description.length>4000)return send(res,422,{error:'Invalid product fields'});
  const products=load(),p=products.find(x=>x.id===decodeURIComponent(path.split('/').pop()));if(!p)return send(res,404,{error:'Unknown product'});
- const name=data.name??p.name,image=data.image_url??p.image_url??defaultImages[p.id]??'';if(typeof name!=='string'||!name.trim()||name.length>160||typeof image!=='string'||image.length>2048||(image&&!/^https?:\/\//.test(image)))return send(res,422,{error:'Invalid metadata'});p.name=name.trim();p.image_url=image;p.price_cents=cents;p.description=data.description;p.version++;p.updated_at=new Date().toISOString();writeFileSync(file,JSON.stringify(products,null,2));return send(res,200,{product:publicProduct(p)});
+ const name=data.name??p.name,image=data.image_url??p.image_url??defaultImages[p.id]??'';if(typeof name!=='string'||!name.trim()||name.length>160||typeof image!=='string'||image.length>2048||(image&&!/^https?:\/\//.test(image)))return send(res,422,{error:'Invalid metadata'});p.name=name.trim();p.image_url=image;p.price_cents=cents;p.description=data.description;p.version++;p.updated_at=new Date().toISOString();writeFileSync(file,JSON.stringify(products,null,2));console.log(`[SUPPLIER] ${p.id} saved revision=${p.version}; awaiting store sync`);return send(res,200,{product:publicProduct(p)});
  }
  return send(res,404,{error:'Not found'});
 }).listen(8091,'0.0.0.0',()=>console.log('Supplier service ready'));
