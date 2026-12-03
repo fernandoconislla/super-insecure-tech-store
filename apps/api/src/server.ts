@@ -18,6 +18,19 @@ import {api7ImportImage} from './api7.js';
 import {pendingSupplierProducts,importSupplierProducts} from './api10.js';
 import type {SupplierProduct} from './api10.js';
 const db=initialize();ensureDemoPasswords(db);const app=new Hono();
+const quietLabPaths=new Set(['/api/health','/api/internal/metrics','/api/v1/admin/monitor/metrics']);
+app.use('/api/*',async(c,next)=>{
+ const path=new URL(c.req.url).pathname;
+ const start=performance.now();
+ try{await next()}finally{
+  if(!quietLabPaths.has(path)){
+   const ms=Math.round(performance.now()-start);
+   const status=c.res.status;
+   const stamp=new Date().toISOString();
+   console.log(`[HTTP] ${stamp} ${c.req.method.padEnd(6)} ${path} -> ${status} (${ms}ms)`);
+  }
+ }
+});
 const req=createRequire(import.meta.url);const swaggerRoot=req.resolve('swagger-ui-dist/package.json').replace(/package\.json$/,'');
 const authenticate=(c:any)=>verifyToken(/^Bearer\s+(.+)$/i.exec(c.req.header('authorization')??'')?.[1]??'');
 const parseId=(v:string)=>/^[1-9]\d*$/.test(v)&&Number.isSafeInteger(Number(v))?Number(v):null;
@@ -124,7 +137,7 @@ app.get('/api/v1/admin/integrations/supplier/pending',async c=>{
 });
 app.post('/api/v1/admin/integrations/supplier/sync',async c=>{
  const a=authenticate(c);if(!a)return c.json({error:'Unauthorized'},401);if(a.role!=='admin')return c.json({error:'Forbidden'},403);
- try{const feed=await supplierFeed();const outcome=importSupplierProducts(db,feed);return c.json({...outcome,details:outcome.details.map(publicSupplier)})}catch{return c.json({error:'Supplier sync failed'},502)}
+ try{const feed=await supplierFeed();const outcome=importSupplierProducts(db,feed);console.log(`[SUPPLIER] Sync completed: imported=${outcome.updated} rejected=${outcome.rejected.length}`);for(const item of outcome.rejected)console.warn(`[SUPPLIER] Rejected ${item.id}: ${item.reason}`);return c.json({...outcome,details:outcome.details.map(publicSupplier)})}catch(error){console.error('[SUPPLIER] Sync failed:',error instanceof Error?error.message:String(error));return c.json({error:'Supplier sync failed'},502)}
 });
 // API9 laboratory: v2 route is not registered under the v1 authentication rules.
 app.get('/api/v2/orders-test',c=>c.json({orders:api9LegacyOrders(db)}));
