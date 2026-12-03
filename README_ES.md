@@ -47,10 +47,10 @@ Este comando construye la imagen de Docker. Utiliza `sudo docker compose build -
 ### 3. Iniciar la aplicación
 
 ```bash
-sudo docker compose up
+sudo bash run.sh
 ```
 
-Este comando inicia el laboratorio y muestra sus registros en la terminal. Presiona `Ctrl+C` para detenerlo.
+El lanzador detecta automáticamente la dirección IPv4 de la interfaz `eth0` de Kali (en el host) y la muestra en el encabezado para acceder desde Burp u otra máquina virtual. Inicia Docker Compose en primer plano y muestra los registros del laboratorio. Pulsa `Ctrl+C` para detenerlo. También puedes ejecutar `sudo docker compose up` directamente, pero así el encabezado no podrá detectar automáticamente la IP de `eth0` del host.
 
 ### 4. Detener o restablecer el laboratorio
 
