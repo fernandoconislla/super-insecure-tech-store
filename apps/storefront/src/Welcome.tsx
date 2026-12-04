@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-const accounts=[['Alice Morgan','Customer','alice@tech-store.com','AliceDemo!2026'],['Bob Wilson','Customer','bob@tech-store.com','BobDemo!2026'],['Shop Admin','Administrator','admin@tech-store.com','AdminDemo!2026']];
+const accounts=[['Alice Morgan','Customer','alice@tech-store.com','AliceDemo!Store'],['Bob Wilson','Customer','bob@tech-store.com','BobDemo!Store'],['Shop Admin','Administrator','admin@tech-store.com','AdminDemo!Store']];
 const challenges=[
 ['API01','Broken Object Level Authorization','Check whether the API allows access to orders belonging to another customer.'],
 ['API02','Broken Authentication','See how the API verifies identity when using authentication tokens.'],
