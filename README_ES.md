@@ -220,38 +220,6 @@ La tienda recibe actualizaciones de productos de su proveedor externo, Meridian 
 
 ---
 
-## Validación automatizada
-
-Un flujo de trabajo de GitHub Actions definido en `.github/workflows/validate.yml` valida cada actualización de `main` y cada pull request. Construye ambas aplicaciones, ejecuta las pruebas con datos de SQLite, inicia el contenedor único de Docker, comprueba los puertos y los escenarios de API, verifica la persistencia de datos y ejecuta las pruebas de regresión del navegador con Playwright.
-
-Para comprobar la aplicación localmente después de iniciar Docker:
-
-```bash
-sudo docker compose ps
-curl -fsS http://127.0.0.1:8090/api/health
-curl -fsS http://127.0.0.1:8090/api/docs -o /dev/null
-curl -fsS http://127.0.0.1:8091/supplier/login -o /dev/null
-# Inicia sesión como Shop Admin en http://127.0.0.1:8090/monitor para consultar las métricas
-```
-
-Para ejecutar todas las pruebas de regresión del navegador, utiliza un **laboratorio aislado y desechable**. Las pruebas restablecen los datos del laboratorio y nunca deben ejecutarse en una instalación cuyo progreso quieras conservar:
-
-```bash
-npm install --no-audit --no-fund
-npx playwright install chromium
-TECH_STORE_E2E_ALLOW_RESET=YES npm run test:e2e
-```
-
-El walkthrough canónico en inglés es `WALKTHROUGH.md`. Se genera a partir de las definiciones de desafíos de la aplicación, en lugar de mantenerse como un documento independiente. Su traducción al español está en `WALKTHROUGH_ES.md`. Comprueba que el archivo inglés siga sincronizado mediante:
-
-```bash
-node scripts/sync-walkthrough.mjs --check
-```
-
-Ejecuta `node scripts/sync-walkthrough.mjs` cuando se modifique intencionalmente el texto de los walkthroughs dentro de la aplicación.
-
----
-
 ## Créditos
 
 Super Insecure Tech Store es una aplicación educativa intencionalmente vulnerable creada por [Fernando Conislla](https://www.linkedin.com/in/fernando-conislla-murguia/).
