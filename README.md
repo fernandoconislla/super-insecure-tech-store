@@ -220,38 +220,6 @@ Can supplier-controlled content execute malicious JavaScript in the store?
 
 ---
 
-## Automated validation
-
-A GitHub Actions workflow in `.github/workflows/validate.yml` validates each push to `main` and every pull request. It builds both applications, runs SQLite fixtures, launches the single Docker container, checks ports and API scenarios, validates data persistence and executes Playwright browser regression tests.
-
-To check the application locally after starting Docker:
-
-```bash
-sudo docker compose ps
-curl -fsS http://127.0.0.1:8090/api/health
-curl -fsS http://127.0.0.1:8090/api/docs -o /dev/null
-curl -fsS http://127.0.0.1:8091/supplier/login -o /dev/null
-# Sign in as Shop Admin at http://127.0.0.1:8090/monitor to inspect metrics
-```
-
-To run the full browser regression, use a **disposable, isolated lab**. The test suite resets lab data and must never be run against a deployment whose current practice data you want to retain:
-
-```bash
-npm install --no-audit --no-fund
-npx playwright install chromium
-TECH_STORE_E2E_ALLOW_RESET=YES npm run test:e2e
-```
-
-The canonical English walkthrough is `WALKTHROUGH.md`. It is generated from the in-app challenge definitions rather than maintained as a separate document. Check that it matches with:
-
-```bash
-node scripts/sync-walkthrough.mjs --check
-```
-
-Run `node scripts/sync-walkthrough.mjs` when the in-app walkthrough text is intentionally changed.
-
----
-
 ## Credits
 
 Super Insecure Tech Store is an intentionally vulnerable educational application created by [Fernando Conislla](https://www.linkedin.com/in/fernando-conislla-murguia/).
