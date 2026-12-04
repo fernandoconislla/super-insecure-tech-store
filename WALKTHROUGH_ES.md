@@ -34,7 +34,7 @@ Content-Type: application/json
 
 {
   "email": "alice@tech-store.com",
-  "password": "AliceDemo!2026"
+  "password": "AliceDemo!Store"
 }
 ```
 
@@ -202,7 +202,7 @@ Content-Type: application/json
 
 {
   "email": "alice@tech-store.com",
-  "password": "AliceDemo!2026"
+  "password": "AliceDemo!Store"
 }
 ```
 
@@ -570,7 +570,7 @@ Inicia sesión como administrador de la tienda. Abre /monitor en la interfaz adm
 POST /api/v1/auth/login HTTP/1.1
 Content-Type: application/json
 
-{"email":"admin@tech-store.com","password":"AdminDemo!2026"}
+{"email":"admin@tech-store.com","password":"AdminDemo!Store"}
 
 GET /api/v1/admin/monitor/metrics HTTP/1.1
 Authorization: Bearer <ADMIN_TOKEN>
@@ -975,7 +975,7 @@ Inicia sesión como administrador de la tienda y abre la función de importació
 POST /api/v1/auth/login HTTP/1.1
 Content-Type: application/json
 
-{"email":"admin@tech-store.com","password":"AdminDemo!2026"}
+{"email":"admin@tech-store.com","password":"AdminDemo!Store"}
 ```
 
 **Respuesta**
@@ -1105,7 +1105,7 @@ Inicia sesión con la cuenta de demostración de Alice y copia el access_token a
 POST /api/v1/auth/login HTTP/1.1
 Content-Type: application/json
 
-{"email":"alice@tech-store.com","password":"AliceDemo!2026"}
+{"email":"alice@tech-store.com","password":"AliceDemo!Store"}
 ```
 
 **Respuesta**
