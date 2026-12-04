@@ -57,7 +57,7 @@ test('Spanish persists across supplier origin and integrated admin resource moni
 
   await page.goto(base+'/login');
   await page.locator('input[type="email"]').fill('admin@tech-store.com');
-  await page.locator('input[type="password"]').fill('AdminDemo!2026');
+  await page.locator('input[type="password"]').fill('AdminDemo!Store');
   await page.locator('main form button[type="submit"]').click();
   const monitorNav=page.locator('nav button').filter({hasText:/Resource Monitor|Monitor de recursos/});
   await expect(monitorNav).toBeVisible();
