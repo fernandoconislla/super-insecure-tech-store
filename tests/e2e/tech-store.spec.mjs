@@ -2,8 +2,8 @@ import {test,expect} from '@playwright/test';
 
 const base=process.env.TECH_STORE_BASE??'http://127.0.0.1:8090';
 const supplier=process.env.TECH_STORE_SUPPLIER??'http://127.0.0.1:8091';
-const alice={email:'alice@tech-store.com',password:'AliceDemo!2026'};
-const admin={email:'admin@tech-store.com',password:'AdminDemo!2026'};
+const alice={email:'alice@tech-store.com',password:'AliceDemo!Store'};
+const admin={email:'admin@tech-store.com',password:'AdminDemo!Store'};
 
 async function reset(request){
   if(process.env.TECH_STORE_E2E_ALLOW_RESET!=='YES')throw new Error('Refusing destructive E2E tests: explicitly set TECH_STORE_E2E_ALLOW_RESET=YES on an isolated training deployment.');
