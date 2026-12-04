@@ -34,7 +34,7 @@ Content-Type: application/json
 
 {
   "email": "alice@tech-store.com",
-  "password": "AliceDemo!2026"
+  "password": "AliceDemo!Store"
 }
 ```
 
@@ -202,7 +202,7 @@ Content-Type: application/json
 
 {
   "email": "alice@tech-store.com",
-  "password": "AliceDemo!2026"
+  "password": "AliceDemo!Store"
 }
 ```
 
@@ -570,7 +570,7 @@ Sign in as Shop Admin. Open /monitor in the admin interface and observe CPU, RAM
 POST /api/v1/auth/login HTTP/1.1
 Content-Type: application/json
 
-{"email":"admin@tech-store.com","password":"AdminDemo!2026"}
+{"email":"admin@tech-store.com","password":"AdminDemo!Store"}
 
 GET /api/v1/admin/monitor/metrics HTTP/1.1
 Authorization: Bearer <ADMIN_TOKEN>
@@ -975,7 +975,7 @@ Sign in as Shop Admin and open the product image-import feature for product 1000
 POST /api/v1/auth/login HTTP/1.1
 Content-Type: application/json
 
-{"email":"admin@tech-store.com","password":"AdminDemo!2026"}
+{"email":"admin@tech-store.com","password":"AdminDemo!Store"}
 ```
 
 **Response**
@@ -1105,7 +1105,7 @@ Sign in using Alice’s demo account and copy the current access_token. This tok
 POST /api/v1/auth/login HTTP/1.1
 Content-Type: application/json
 
-{"email":"alice@tech-store.com","password":"AliceDemo!2026"}
+{"email":"alice@tech-store.com","password":"AliceDemo!Store"}
 ```
 
 **Response**
