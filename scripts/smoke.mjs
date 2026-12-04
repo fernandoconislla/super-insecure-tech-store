@@ -10,7 +10,7 @@ const login=async(email,password)=>{const r=await request('/api/v1/auth/login',{
 function tamper(token,sub){const [h,p,s]=token.split('.');const payload=JSON.parse(Buffer.from(p,'base64url').toString());payload.sub=sub;return [h,Buffer.from(JSON.stringify(payload)).toString('base64url'),s].join('.')}
 function record(name,result){console.log('PASS',name,result??'')}
 async function run(){
- const alice=await login('alice@tech-store.com','AliceDemo!2026'),bob=await login('bob@tech-store.com','BobDemo!2026'),admin=await login('admin@tech-store.com','AdminDemo!2026');
+ const alice=await login('alice@tech-store.com','AliceDemo!Store'),bob=await login('bob@tech-store.com','BobDemo!Store'),admin=await login('admin@tech-store.com','AdminDemo!Store');
  const identity=await request('/api/v1/me',{token:alice});assert.equal(identity.status,200);assert.equal(identity.data.user.id,101);
  const profile=await request('/api/v1/me/profile',{token:alice});assert.equal(profile.status,200);assert.equal(profile.data.profile.id,101);
  const paymentMethods=await request('/api/v1/payment-methods',{token:alice});assert.equal(paymentMethods.status,200);assert.ok(paymentMethods.data.payment_methods.length>0);
