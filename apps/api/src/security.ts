@@ -16,9 +16,13 @@ export function validatePassword(p:string,enc:string):boolean{
 }
 export function ensureDemoPasswords(db:DatabaseSync){
  if(process.env.DEMO_ACCOUNTS!=='YES')return;
- for(const [id,p] of [[101,'AliceDemo!2026'],[102,'BobDemo!2026'],[900,'AdminDemo!2026']] as const){
+ for(const [id,p] of [[101,'AliceDemo!Store'],[102,'BobDemo!Store'],[900,'AdminDemo!Store']] as const){
   const row=db.prepare('SELECT password_hash FROM users WHERE id=?').get(id) as {password_hash:string}|undefined;
-  if(row?.password_hash==='!disabled-until-auth-implemented')db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hash(p),id);
+  // Migrate only the previous bundled demo password; preserve any custom password.
+  const legacyPasswords:Record<number,string>={101:'AliceDemo!2026',102:'BobDemo!2026',900:'AdminDemo!2026'};
+  if(row&&(row.password_hash==='!disabled-until-auth-implemented'||validatePassword(legacyPasswords[id],row.password_hash))){
+   db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hash(p),id);
+  }
  }
 }
 export function issueToken(u:{sub:string;role:string}):string{
