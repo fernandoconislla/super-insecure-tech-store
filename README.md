@@ -16,13 +16,12 @@ It simulates an online store with authentication, product search, shopping carts
 
 **Kali Linux** is the recommended environment for running the lab.
 
-Install Docker Engine and verify that the **Docker Compose v2 plugin** is available. If the last command reports that Compose is unavailable, install the Compose v2 package or plugin for your Kali Linux release:
+Install Docker Engine and Docker Compose v2 on Kali Linux:
 
 ```bash
 sudo apt update
-sudo apt install -y docker.io
+sudo apt install -y docker.io docker-compose
 sudo systemctl enable docker --now
-sudo docker compose version
 ```
 
 ---
