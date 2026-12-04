@@ -16,13 +16,12 @@ Simula una tienda en línea con autenticación, búsqueda de productos, carritos
 
 **Kali Linux** es el entorno recomendado para ejecutar el laboratorio.
 
-Instala Docker Engine y comprueba que el **complemento Docker Compose v2** esté disponible. Si el último comando indica que Compose no está disponible, instala el paquete o complemento Compose v2 correspondiente a tu versión de Kali Linux:
+Instala Docker Engine y Docker Compose v2 en Kali Linux:
 
 ```bash
 sudo apt update
-sudo apt install -y docker.io
+sudo apt install -y docker.io docker-compose
 sudo systemctl enable docker --now
-sudo docker compose version
 ```
 
 ---
