@@ -109,9 +109,9 @@ El laboratorio utiliza cuentas y datos de pago ficticios.
 
 | Cuenta | Usuario / correo electrónico | Contraseña |
 | --- | --- | --- |
-| Alice | `alice@tech-store.com` | `AliceDemo!2026` |
-| Bob | `bob@tech-store.com` | `BobDemo!2026` |
-| Shop Admin | `admin@tech-store.com` | `AdminDemo!2026` |
+| Alice | `alice@tech-store.com` | `AliceDemo!Store` |
+| Bob | `bob@tech-store.com` | `BobDemo!Store` |
+| Shop Admin | `admin@tech-store.com` | `AdminDemo!Store` |
 | Meridian Supply Admin | `admin` | `admin` |
 
 Meridian Supply tiene su propio inicio de sesión, independiente de las cuentas de la tienda.
