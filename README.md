@@ -109,9 +109,9 @@ The lab uses fictional accounts and payment details.
 
 | Account | Username / email | Password |
 | --- | --- | --- |
-| Alice | `alice@tech-store.com` | `AliceDemo!2026` |
-| Bob | `bob@tech-store.com` | `BobDemo!2026` |
-| Shop Admin | `admin@tech-store.com` | `AdminDemo!2026` |
+| Alice | `alice@tech-store.com` | `AliceDemo!Store` |
+| Bob | `bob@tech-store.com` | `BobDemo!Store` |
+| Shop Admin | `admin@tech-store.com` | `AdminDemo!Store` |
 | Meridian Supply Admin | `admin` | `admin` |
 
 Meridian Supply has its own login, separate from the store accounts.
